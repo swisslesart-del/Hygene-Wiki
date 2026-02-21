@@ -1,0 +1,1430 @@
+import { useState, useMemo, useRef } from "react";
+
+const MARKEN_FARBEN = {
+"TASKI":       { bg: "#dbeafe", text: "#1d4ed8", border: "#93c5fd" },
+"EASY":        { bg: "#fef9c3", text: "#854d0e", border: "#fde047" },
+"DR. SCHNELL": { bg: "#f0fdf4", text: "#166534", border: "#86efac" },
+"SURE":        { bg: "#dcfce7", text: "#15803d", border: "#4ade80" },
+"PRAMOL":      { bg: "#f3e8ff", text: "#7e22ce", border: "#c084fc" },
+"GREENSPEED":  { bg: "#ecfdf5", text: "#065f46", border: "#6ee7b7" },
+"LYRECO":      { bg: "#fff7ed", text: "#9a3412", border: "#fdba74" },
+"DIVERSEY":    { bg: "#fdf2f8", text: "#831843", border: "#f9a8d4" },
+};
+
+// ─── WIKI DATA ───────────────────────────────────────────────────────────────
+const WIKI = [
+
+// ════════════════════════════════════════════════════════════
+//  BÖDEN
+// ════════════════════════════════════════════════════════════
+{
+id:"boden_pvc", kategorie:"Böden", icon:"🔵", farbe:"#2563EB",
+titel:"PVC / Vinyl (glatt & strukturiert)",
+tags:["pvc","vinyl","kunststoff","büro","schule","klinik","cushioned"],
+inhalt:{
+beschreibung:"Häufigster Boden in Schulen, Büros und Kliniken. Geschlossene Oberfläche = leicht zu reinigen. Empfindlich auf Lösungsmittel. Strukturiertes Vinyl (Cushioned/Novilon): KEINE Acryl-Dispersion!",
+wichtig:["Lösungsmittel (Ester, Ketone, Aceton) lösen PVC auf","Strukturiertes Vinyl (Cushioned): KEINE Acryl-Beschichtung","Max. pH 5 für saure Reiniger – nie stärker","Farbstoffe (Asphalt, Schuhwichse): sofort entfernen","Unverschweisste Fugen: nicht überschwemmen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",  name:"Jontec 300",       ph:"9",    nr:"10.008.538", info:"Standard neutral. Für alle beschichteten/unbeschichteten Hartbeläge."},
+{marke:"TASKI",  name:"Jontec Tensol",     ph:"9",    nr:"10.008.562", info:"Reinigt + pflegt. Polierbar. Kein Schichtaufbau. Ideal Sprayverfahren."},
+{marke:"EASY",   name:"Unterhaltsreiniger",ph:"9.5",  nr:"12.175.301", info:"Schaumarm. Manuell+maschinell. Für alle wasserbeständigen Böden."},
+{marke:"EASY",   name:"Quick A",           ph:"–",    nr:"19.059.011", info:"Unterhalts- und Intensivreiniger kombiniert. Wirtschaftlich."},
+{marke:"LYRECO", name:"Bodenreiniger Kiefer",ph:"6.2",nr:"11.060.956", info:"EU-Umweltzeichen. Budget-Option täglich."},
+{marke:"SURE",   name:"Floor Cleaner 🌿",  ph:"10",   nr:"12.499.583", info:"100% biologisch abbaubar, pflanzlich. ECO-Linie."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",nr:"12.105.628",info:"ECO probiotisch. pH-neutral. Umweltfördernd."},
+],
+grundreinigung:[
+{marke:"TASKI",  name:"Jontec Radical plus",ph:"11.5",nr:"10.008.607",info:"Pflegefilm + Dispersion entfernen. Hauptprodukt Grundreinigung."},
+{marke:"TASKI",  name:"Jontec OmniSpray",  ph:"9",    nr:"10.008.595",info:"Tiefengrundreinigung + polierbar. Für beschichtete Böden."},
+{marke:"EASY",   name:"Quick A",            ph:"–",    nr:"19.059.011",info:"Intensivreinigung hartnäckige Verschmutzungen."},
+{marke:"PRAMOL", name:"TEMPEX Eco 🌿",      ph:"9.2",  nr:"19.794.363",info:"ECO Grundreiniger + Entschichter."},
+{marke:"LYRECO", name:"Periodischer Grundreiniger",ph:"11.4",nr:"11.060.945",info:"Budget Grundreinigung periodisch."},
+],
+pflege:[
+{marke:"TASKI",  name:"Jontec Matt & Care",ph:"8.6",  nr:"20.169.703",info:"Matte Bodendispersion. Alkohol-resistent. Alle Hartbeläge."},
+{marke:"TASKI",  name:"Jontec Satin & Care",ph:"9",   nr:"20.180.165",info:"Mittlerer Glanz. Alle wasserbeständigen Böden."},
+{marke:"PRAMOL", name:"Floortop ECO 🌿",   ph:"9.3",  nr:"18.721.605",info:"ECO Reinigungs- + Pflegeprodukt. Auch antistatisch."},
+],
+},
+pad:"Unterhalt: Roter Pad · Grundreinigung: Brauner Pad · Strippen: Schwarzer Pad",
+tipp:"Kalkflecken auf PVC: max. pH 5 saurer Reiniger, gut nachspülen. Kratzer entstehen durch zu harte Pads – Roter Pad ist Maximum! Nach Grundreinigung Jontec Matt & Care aufbringen: schützt und erleichtert Unterhaltsreinigung enorm.",
+},
+},
+
+{
+id:"boden_linoleum", kategorie:"Böden", icon:"🟢", farbe:"#15803d",
+titel:"Linoleum & Korklinoleum",
+tags:["linoleum","kork","korklinoleum","leinöl","schule","spital","naturbelag"],
+inhalt:{
+beschreibung:"Linoleum = Leinöl + Harze + Korkmehl. Natürlicher Belag! Sehr häufig in Schulen, Büros, Spitälern. KRITISCH: Stark alkalische Reiniger (pH>10) greifen das Leinöl an → grau und porös. Im Katalog gibt es einen eigens für Linoleum entwickelten Grundreiniger.",
+wichtig:["NIEMALS stark alkalisch pH>10 – greift Leinöl an, Oberfläche wird grau","KEIN heisses Wasser – max. 40°C","Fugen: nicht überschwemmen, Lösung sofort absaugen","Kein Wachs in Turnhallen – Gleitgefahr!"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Jontec 300",          ph:"9",    nr:"10.008.538",info:"Standard neutral. Für beschichtete wasserbeständige Böden."},
+{marke:"TASKI",     name:"Jontec Tensol",        ph:"9",    nr:"10.008.562",info:"Reinigt + pflegt. Polierbar. Ohne Schichtaufbau."},
+{marke:"EASY",      name:"Unterhaltsreiniger",   ph:"9.5",  nr:"12.175.301",info:"Schaumarm. Manuell+maschinell."},
+{marke:"LYRECO",    name:"Bodenreiniger Kiefer", ph:"6.2",  nr:"11.060.956",info:"Neutral. EU-Umweltzeichen. Sehr schonend für Linoleum."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",  nr:"12.105.628",info:"ECO. pH-neutral. Schonendste Option täglich."},
+{marke:"SURE",      name:"Floor Cleaner 🌿",     ph:"10",   nr:"12.499.583",info:"ECO. Vorsicht: pH 10 = Obergrenze für Linoleum."},
+],
+grundreinigung:[
+{marke:"TASKI", name:"Jontec Linosafe ⭐",     ph:"10",  nr:"14.048.019",info:"SPEZIELL für Linoleum + Kalkstein entwickelt! Einziger im Katalog."},
+{marke:"TASKI", name:"Jontec Radical plus",   ph:"11.5", nr:"10.008.607",info:"Pflegefilm entfernen. KURZE Einwirkzeit auf Linoleum!"},
+{marke:"PRAMOL",name:"TEMPEX Eco 🌿",          ph:"9.2",  nr:"19.794.363",info:"ECO Entschichter. Schonend für Linoleum."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Matte Dispersion. Schützt Linoleum. Alkohol-resistent."},
+{marke:"TASKI",name:"Jontec Satin & Care",ph:"9",nr:"20.180.165",info:"Mittlerer Glanz."},
+],
+},
+pad:"Unterhalt: Roter Pad · Grundreinigung: Brauner Pad, kurze Einwirkzeit! · Strippen: Schwarzer Pad",
+tipp:"Taski Jontec Linosafe (Nr. 14.048.019) ist der EINZIGE Reiniger im Lyreco-Katalog speziell für Linoleum entwickelt – das ist dein Argument! Linoleum erkennen: Naturgeruch (Leinöl), durchgefärbte Rückseite. PVC hat Folie auf Unterseite.",
+},
+},
+
+{
+id:"boden_gummi", kategorie:"Böden", icon:"⚫", farbe:"#374151",
+titel:"Gummibeläge (Noppen & glatt)",
+tags:["gummi","noppen","elastomer","kautschuk","treppe","eingang","schule"],
+inhalt:{
+beschreibung:"Synthesekautschuk-Beläge. Häufig auf Treppen, Eingangsbereichen, Schulen. Noppen-Variante auf Treppen. Empfindlich auf Lösungsmittel und starke Alkalien (Schmierseife, Soda).",
+wichtig:["KEINE Lösungsmittel oder lösungsmittelhaltige Reiniger","KEINE hochalkalischen Produkte (Schmierseife, Soda)","Keine aggressiven Pads/Bürsten – besonders Noppen","Aussen + Nassräume: KEINE Beschichtung","Neuer Belag: Formentrennmittel zuerst vollständig entfernen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Jontec 300",          ph:"9",   nr:"10.008.538",info:"Standard neutral. Ideal für glatten Gummi innen."},
+{marke:"TASKI",     name:"Jontec Tensol",        ph:"9",   nr:"10.008.562",info:"Reinigt + pflegt. Für Innenbereiche mit Beschichtung."},
+{marke:"EASY",      name:"Unterhaltsreiniger",   ph:"9.5", nr:"12.175.301",info:"Schaumarm. Manuell+maschinell. Wirtschaftlich."},
+{marke:"EASY",      name:"Duft Reiniger Citro",  ph:"8.5", nr:"16.908.527",info:"Reinigt + desodoriert. Ideal für Eingangsbereiche."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",nr:"12.105.628",info:"ECO. pH-neutral. Sehr schonend für Gummi."},
+{marke:"LYRECO",    name:"Bodenreiniger Kiefer", ph:"6.2", nr:"11.060.956",info:"Budget. EU-Umweltzeichen."},
+],
+grundreinigung:[
+{marke:"TASKI", name:"Jontec 300 konzentriert",ph:"9",  nr:"10.008.538",info:"Höher konzentriert einsetzen + Brauner Pad."},
+{marke:"EASY",  name:"Quick A",                ph:"–",  nr:"19.059.011",info:"Intensivreinigung hartnäckige Verschmutzungen."},
+{marke:"PRAMOL",name:"TEMPEX Eco 🌿",           ph:"9.2",nr:"19.794.363",info:"ECO. Pflegefilm entfernen (nur Innenbereiche)."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Nur Innenbereiche. Nicht im Aussen-/Nassbereich."},
+],
+},
+pad:"Glatt: Roter bis Blauer Pad · Noppen: Waschbetonbürste (Pads kommen nicht in Noppen)",
+tipp:"Noppenbeläge auf Treppen: Schmutz in Noppen-Zwischenräumen – normaler Mopp reicht nicht. Waschbetonbürste oder rotierende Bürstenmaschine. Bei Neubau: Jontec 300 konzentriert 1:1 einsetzen, 20 Min. einwirken, komplett abspülen – erst dann Pflegefilm aufbringen.",
+},
+},
+
+{
+id:"boden_marmor", kategorie:"Böden", icon:"🪨", farbe:"#78350f",
+titel:"Marmor & Naturstein (säureempfindlich)",
+tags:["marmor","naturstein","travertin","kalkstein","terrazzo","jurakalk","slate","poliert"],
+inhalt:{
+beschreibung:"Marmor, Travertin, Jurakalk, Terrazzo, Solnhofer, Sandstein, Schiefer = SÄUREEMPFINDLICH. Test: Essigtropfen → Aufschäumen = säureempfindlich! Terrazzo ist Kunststein und reagiert wie Marmor.",
+wichtig:["NIEMALS Säure auf Marmor/Kalkstein/Terrazzo – kein Essigreiniger, kein Sanitärreiniger!","Sand zerkratzt polierte Flächen – täglich trocken vorreinigen","Stehendes Wasser = Verfärbungen und Flecken","Glatte polierte Böden: keine Schmierseife – GLEITGEFAHR","Raue Steinböden: KEINE Acryl-Dispersion – Verkrustung"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Jontec 300",          ph:"9",   nr:"10.008.538",info:"Standard. Neutral. Für beschichtete Steinböden."},
+{marke:"TASKI",     name:"Jontec Tensol",        ph:"9",   nr:"10.008.562",info:"Reinigt + pflegt. Polierbar. Für glatte Steinböden."},
+{marke:"EASY",      name:"Unterhaltsreiniger",   ph:"9.5", nr:"12.175.301",info:"Schaumarm. Für wasserbeständige Steinböden."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",nr:"12.105.628",info:"ECO. pH-neutral. Schonendste Option."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec Linosafe",ph:"10",nr:"14.048.019",info:"Für Linoleum UND Kalksteinböden! Leicht alkalisch, sicher."},
+{marke:"TASKI",name:"Jontec 300 konzentriert",ph:"9",nr:"10.008.538",info:"Konzentriert + weisser Pad. Für glatte Steinböden."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Für glatte polierte Steinböden (nicht raue)."},
+],
+},
+pad:"NUR weisser Pad (175 U/min max.) · NIEMALS blau/grün/schwarz auf Marmor – kratzt dauerhaft!",
+tipp:"Imprägnierung alle 2–3 Jahre: Wassertest – perlt Wasser nicht ab → erneuern. Taski Jontec Linosafe (Nr. 14.048.019) = sichere Grundreinigung für Kalksteinböden. Terrazzo gilt wie Marmor – NIEMALS Säure.",
+},
+},
+
+{
+id:"boden_granit", kategorie:"Böden", icon:"🏛️", farbe:"#4b5563",
+titel:"Granit & Naturstein (säurefest)",
+tags:["granit","quarzit","porphyr","säurefest","eingang","aussen","zementschleier"],
+inhalt:{
+beschreibung:"Säurefeste Steine: Granit, Quarzit, Porphyr. Können mit sauren Reinigern behandelt werden – aber IMMER danach mit neutralem Produkt neutralisieren! Zementfugen sind säureempfindlich.",
+wichtig:["Säurebehandlung: danach IMMER neutralisieren","Zementfugen vor Säureanwendung gut vornetzen","Raue Böden: KEINE Acryl-Dispersion – Verkrustung","Polierte Böden: keine Kernseife – GLEITGEFAHR"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Jontec 300",           ph:"9",    nr:"10.008.538",info:"Standard täglich. Glatte + raue Steinböden."},
+{marke:"TASKI",     name:"Jontec Actival",        ph:"11.5", nr:"15.909.147",info:"Für stark verschmutzte raue Böden (Fett, Öl)."},
+{marke:"EASY",      name:"Unterhaltsreiniger",    ph:"9.5",  nr:"12.175.301",info:"Schaumarm. Täglich. Alle wasserbeständigen Böden."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",  nr:"12.105.628",info:"ECO. pH-neutral."},
+{marke:"LYRECO",    name:"Bodenreiniger Kiefer",  ph:"6.2",  nr:"11.060.956",info:"Budget. EU-Umweltzeichen."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec Radical plus",ph:"11.5",nr:"10.008.607",info:"Grundreinigung glatte Böden + Pflegefilm entfernen."},
+{marke:"TASKI",name:"Jontec Total",       ph:"11.5",nr:"10.008.892",info:"Fett- und Fleckenentferner. Für raue Böden + Klinker."},
+{marke:"EASY", name:"Quick A",             ph:"–",   nr:"19.059.011",info:"Intensivreinigung hartnäckige Verschmutzungen."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Nur für glatte polierte Böden. Nicht auf rauen."},
+],
+},
+pad:"Glatt: Blauer/weisser Pad · Rau: Scheuerbürste",
+tipp:"Zementschleier bei Neubau: gut vornetzen, Jontec Total verdünnt einsetzen, Schmutzwasser sofort absaugen, dann mit Jontec 300 neutralisieren und gut spülen. Nur auf säurefesten Steinen – niemals auf Marmor!",
+},
+},
+
+{
+id:"boden_fliesen", kategorie:"Böden", icon:"⬜", farbe:"#0891b2",
+titel:"Fliesen, Klinker & Keramik",
+tags:["fliesen","keramik","feinsteinzeug","klinker","tonplatten","fugen","schule","kantine"],
+inhalt:{
+beschreibung:"Glasierte Fliesen: sehr robust, fast alle Reiniger erlaubt (ausser Flusssäure). Unglasierte Klinker/Tonplatten: saugfähig, Öl+Fett → Flecken = imprägnieren. Zementfugen vor Säureeinsatz vornetzen.",
+wichtig:["Zementfugen VOR Säureanwendung vornetzen","KEINE Salzsäure – niemals!","Unglasierte Tonplatten: Ölflecken sofort aufnehmen","Ausblühungen Neubau: erst ausblühen lassen, dann beschichten","Aussen: KEINE Beschichtung"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Jontec 300",        ph:"9",    nr:"10.008.538",info:"Standard täglich. Glasierte Fliesen + Klinker."},
+{marke:"TASKI",name:"Jontec Total ⭐",   ph:"11.5", nr:"10.008.892",info:"SPEZIELL für Keramik + poröse Fliesen entwickelt!"},
+{marke:"TASKI",name:"Jontec Actival",    ph:"11.5", nr:"15.909.147",info:"Hochalkalisch. Starke Fettverschmutzung (Küche)."},
+{marke:"EASY", name:"Unterhaltsreiniger",ph:"9.5",  nr:"12.175.301",info:"Schaumarm. Täglich. Manuell+maschinell."},
+{marke:"EASY", name:"Duft Reiniger Citro",ph:"8.5", nr:"16.908.527",info:"Reinigt + desodoriert. Für Kantinenböden."},
+{marke:"LYRECO",name:"Bodenreiniger Kiefer",ph:"6.2",nr:"11.060.956",info:"Budget. EU-Umweltzeichen."},
+{marke:"SURE", name:"Floor Cleaner 🌿",  ph:"10",   nr:"12.499.583",info:"ECO. 100% biologisch abbaubar."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec Total",      ph:"11.5",nr:"10.008.892",info:"Alkalischer Fett+Fleckenentferner. Speziell für Keramik."},
+{marke:"TASKI",name:"Jontec Radical plus",ph:"11.5",nr:"10.008.607",info:"Grundreinigung + Pflegefilm entfernen."},
+{marke:"EASY", name:"Quick A",            ph:"–",   nr:"19.059.011",info:"Intensivreinigung."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Satin & Care",ph:"9",nr:"20.180.165",info:"Für glasierte Böden (nur Innenbereiche)."},
+],
+},
+pad:"Glasiert glatt: Blauer Pad · Unglasiert/Klinker: Scheuerbürste · Fugen: Fugenbürste separat",
+tipp:"Taski Jontec Total (Nr. 10.008.892) ist der einzige Katalog-Reiniger der explizit für Keramik + poröse Fliesen entwickelt wurde – das ist dein Argument! Klinker aussen: Hochdruckreiniger = beste Methode, keine Dispersion.",
+},
+},
+
+{
+id:"boden_parkett", kategorie:"Böden", icon:"🟫", farbe:"#92400e",
+titel:"Parkett & Holzboden (versiegelt + geölt)",
+tags:["parkett","holz","eiche","buche","versiegelt","geölt","turnhalle","schule"],
+inhalt:{
+beschreibung:"Versiegelter Parkett = häufigster Holzboden in Schulen (Sporthallen), Büros, Empfang. Wasserempfindlich! Mopp muss fast trocken sein. Geölter Parkett braucht ANDEREN Reiniger.",
+wichtig:["WENIG Wasser – Mopp fast trocken!","KEIN Dampfmopp – quillt auf","Turnhallen/Sporthallen: KEIN Wachs – Gleitgefahr!","Geölter Parkett: Jontec Purity – nicht Jontec 300","Versiegelter Parkett: keine Seifenreiniger – bildet Film"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Jontec 300",          ph:"9",    nr:"10.008.538",info:"Standard für versiegelten Parkett. Minimal feucht."},
+{marke:"TASKI",name:"Jontec Purity ⭐",    ph:"10",   nr:"10.008.549",info:"SPEZIELL geölte Holzböden! Seifenreiniger mit Tallöl."},
+{marke:"TASKI",name:"Jontec Tensol",        ph:"9",    nr:"10.008.562",info:"Reinigt + pflegt versiegelte Böden. Polierbar."},
+{marke:"EASY", name:"ECO Bodenreiniger ⭐ 🌿",ph:"7–7.5",nr:"18.186.206",info:"SPEZIELL Sporthallenboden DIN 18032! Schmutzabweisend."},
+{marke:"EASY", name:"Unterhaltsreiniger",   ph:"9.5",  nr:"12.175.301",info:"Schaumarm. Für versiegelte Böden."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec OmniSpray",    ph:"9",    nr:"10.008.595",info:"Tiefengrundreinigung + polierbar. Versiegelte Böden."},
+{marke:"TASKI",name:"Jontec Radical plus",  ph:"11.5", nr:"10.008.607",info:"Alten Pflegefilm entfernen. Schmutzwasser SOFORT absaugen!"},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Matte Dispersion. Für versiegelte Holzböden."},
+],
+},
+pad:"Unterhalt: Roter/Weisser Frotte-Pad · Grundreinigung: Blauer Pad · NIEMALS grün/schwarz auf Parkett!",
+tipp:"Taski Jontec Purity (Nr. 10.008.549) = einziger Reiniger im Katalog für geölte Holzböden. Easy ECO Bodenreiniger (DIN 18032) = einziger für Schulsporthallen entwickelt. Grundreinigung immer in Sommerferien: 48h Trockenzeit vor Schulstart einplanen!",
+},
+},
+
+{
+id:"boden_sporthalle", kategorie:"Böden", icon:"🏀", farbe:"#dc2626",
+titel:"Sporthallen & PU-Sportböden",
+tags:["sporthalle","turnhalle","sportboden","pu","polyurethan","gym","DIN18032","handball","basketball"],
+inhalt:{
+beschreibung:"PU-Versiegelung (kein zusätzliches Schleifen nötig) oder Parkett (versiegelt). Rutschfestigkeit ERHALTEN ist oberstes Gebot. Kein Wachs, keine fettenden Pflegemittel. Harzreste (Handball) spezifisch behandeln.",
+wichtig:["KEIN Wachs + KEINE fettenden Pflegemittel – Gleitgefahr für Sportler!","PU-Boden: KEINE aggressiven Pads, KEINE Zusatzbeschichtung nötig","Harzreste: mildes Lösungsmittel (niemals Aceton)","Grundreinigung IMMER in Schulferien – 48h Trockenzeit","PU-Versiegelung alle 5–10 Jahre erneuern (Spezialist)"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Jontec 300",              ph:"9",    nr:"10.008.538",info:"Standard. Neutral. Nach jeder Sportnutzung. Minimal feucht."},
+{marke:"EASY", name:"ECO Bodenreiniger ⭐ 🌿", ph:"7–7.5",nr:"18.186.206",info:"SPEZIELL für Sporthallenboden nach DIN 18032!"},
+{marke:"EASY", name:"Unterhaltsreiniger",       ph:"9.5",  nr:"12.175.301",info:"Alternative. Schaumarm. Manuell+maschinell."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",ph:"7",nr:"12.105.628",info:"ECO. pH-neutral. Schonend."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec OmniSpray",   ph:"9",    nr:"10.008.595",info:"Tiefengrundreinigung + polierbar. PU + Sportparkett."},
+{marke:"TASKI",name:"Jontec Radical plus", ph:"11.5", nr:"10.008.607",info:"Alten Pflegefilm entfernen."},
+{marke:"TASKI",name:"Jontec Total",        ph:"11.5", nr:"10.008.892",info:"Harzreste + hartnäckige Flecken. Nur wenn nötig."},
+],
+pflege:[],
+},
+pad:"PU-Boden: NUR roter Pad (weich) · Sportparkett: Roter/Weisser Frotte-Pad · NIEMALS blau/grün/schwarz!",
+tipp:"Easy ECO Bodenreiniger (Nr. 18.186.206) ist der EINZIGE im Katalog explizit für Sporthallenboden nach DIN 18032 entwickelt! Schmutzabweisend + trittfester Schutzfilm = perfekt für Sportböden. Schulen = stärkstes Argument.",
+},
+},
+
+{
+id:"boden_steinteppich", kategorie:"Böden", icon:"🌊", farbe:"#9a3412",
+titel:"Steinteppich (Strizzo / Quarzbelag)",
+tags:["steinteppich","strizzo","quarz","kiesel","eingang","aussen","porös","harz"],
+inhalt:{
+beschreibung:"Quarzkörnchen in transparentem Kunstharz. Sehr dekorativ, Eingangsbereiche. Extrem porös – Reinigungslösung versickert sofort! Hauptmethode: Staubsaugen + Sprühextraktion.",
+wichtig:["NICHT nasswischen – Wasser versickert in Poren","KEINE Lösungsmittel – zerstört Kunstharz","Keine Imprägnierung – bringt keinen Vorteil","Reifenspuren: kaum entfernbar → Boden bei Bauarbeiten schützen","Flecken SOFORT behandeln – trocken = fast unlösbar"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Tapi Stain 2",    ph:"8",nr:"12.174.945",info:"Punktuelle Fleckenbehandlung. Aufsprühen, kurz einwirken."},
+{marke:"TASKI",name:"Jontec 300",       ph:"9",nr:"10.008.538",info:"Aufsprühen, Handbürste, mit Wassersauger absaugen."},
+{marke:"EASY", name:"Quick A",           ph:"–",nr:"19.059.011",info:"Intensivfleckenbehandlung. Sprühen + absaugen."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Tapi Extract",  ph:"8",nr:"10.008.664",info:"Sprühextraktionsreiniger. Sprühen, einwirken, absaugen."},
+{marke:"TASKI",name:"Tapi Shampoo",  ph:"6",nr:"10.008.675",info:"Enzymatisch + Sprühextraktion. Organische Flecken."},
+],
+pflege:[],
+},
+pad:"KEINE Pads. Nur Staubsauger + Wassersauger + Sprühextraktionsmaschine.",
+tipp:"Steinteppich + Vaporex Trockendampfer aus dem Lyreco-Katalog = perfekte Kombination! Trockendampf löst Schmutz aus Poren ohne Nässeprobleme. Super Argument wenn Kunden Steinteppich haben und nicht wissen wie reinigen.",
+},
+},
+
+{
+id:"boden_kunstharz", kategorie:"Böden", icon:"🏗️", farbe:"#374151",
+titel:"Kunstharz / Epoxid / PU Spachtelböden",
+tags:["kunstharz","epoxid","polyurethan","spachtel","industrie","labor","küche","fugenlos"],
+inhalt:{
+beschreibung:"Epoxy/PU-Böden: fugenlos, für schwere Beanspruchung. Beständig gegen Säuren + Alkalien, aber NICHT gegen Ketone (Aceton). Glatte Oberfläche = nass sehr rutschig!",
+wichtig:["Keine Lösungsmittelwachse – GLEITGEFAHR!","Ketone (Aceton) vermeiden – lösen das Kunstharz","Glatte Böden: nass = rutschig → Anti-Rutsch-Streifen prüfen","Vor Beschichtung: absolut sauber + fettfrei"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",  name:"Jontec 300",       ph:"9",    nr:"10.008.538",info:"Standard täglich. Für alle Kunstharzböden."},
+{marke:"TASKI",  name:"Jontec Actival",    ph:"11.5", nr:"15.909.147",info:"Fett + Öl in Küche/Industrie auf Epoxidböden."},
+{marke:"EASY",   name:"Unterhaltsreiniger",ph:"9.5",  nr:"12.175.301",info:"Schaumarm. Täglich. Manuell+maschinell."},
+{marke:"PRAMOL", name:"Floortop ECO 🌿",   ph:"9.3",  nr:"18.721.605",info:"ECO Reinigungs- + Pflegeprodukt."},
+{marke:"SURE",   name:"Floor Cleaner 🌿",  ph:"10",   nr:"12.499.583",info:"ECO. 100% biologisch abbaubar."},
+],
+grundreinigung:[
+{marke:"TASKI", name:"Jontec Radical plus",ph:"11.5",nr:"10.008.607",info:"Grundreinigung + Pflegefilm entfernen."},
+{marke:"TASKI", name:"Jontec Actival",     ph:"11.5",nr:"15.909.147",info:"Fett + Ölrückstände. Mit blauem Pad."},
+{marke:"EASY",  name:"Quick A",             ph:"–",   nr:"19.059.011",info:"Intensivreinigung."},
+{marke:"PRAMOL",name:"TEMPEX Eco 🌿",       ph:"9.2", nr:"19.794.363",info:"ECO Grundreiniger + Entschichter."},
+],
+pflege:[
+{marke:"TASKI",name:"Jontec Matt & Care",ph:"8.6",nr:"20.169.703",info:"Für beschichtete Kunstharzböden innen."},
+],
+},
+pad:"Unterhalt: Roter Pad · Grundreinigung: Blauer Pad · Stark verschmutzt: Brauner Pad",
+tipp:"Pramol Floortop ECO (Nr. 18.721.605) reinigt + pflegt gleichzeitig, antistatisch, pH 9.3, ECO-zertifiziert – ideal für Labors und Reinräume mit antistatischen Anforderungen.",
+},
+},
+
+{
+id:"boden_teppich", kategorie:"Böden", icon:"🟩", farbe:"#059669",
+titel:"Teppich & Textilböden",
+tags:["teppich","teppichboden","textil","velours","büro","hotel","flecken","extraktion","wolle"],
+inhalt:{
+beschreibung:"Synthetik gut reinigungsfähig. Wolle/Mischgarn: pH-neutral! Jute-Grundgewebe: feuchtigkeitsempfindlich. Nie zu nass – Schimmelgefahr. Flecken SOFORT behandeln!",
+wichtig:["Wollteppiche: NUR pH-neutrale Produkte","Nie zu nass – Schimmel wächst unter Teppich","Teppich muss vollständig trocknen (4–6h Belüftung) nach Grundreinigung","Flecken sofort behandeln – eingetrocknete Flecken kaum entfernbar"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Tapi Stain 2",     ph:"8",   nr:"12.174.945",info:"Fleckenentferner. Täglich für frische Flecken."},
+{marke:"TASKI",     name:"Tapi Gum",          ph:"n/a", nr:"6.320.175", info:"Kaugummi-Kältespray. Sofort ohne Fasern zu verletzen."},
+{marke:"DR. SCHNELL",name:"Rapido Kaugummi-Ex",ph:"n/a",nr:"20.143.269",info:"Kaugummientferner Aerosol. Für alle Böden + Treppen."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Tapi Shampoo", ph:"6",nr:"10.008.675",info:"Teppich-Shampoo. Sprühextraktion. Textile Böden + Polster."},
+{marke:"TASKI",name:"Tapi Extract", ph:"8",nr:"10.008.664",info:"Sprühextraktionsprodukt. Für Textilböden + Polster."},
+],
+pflege:[],
+},
+pad:"Täglich: Staubsauger HEPA-Filter + Bürstenaufsatz · Grundreinigung: Sprühextraktionsmaschine",
+tipp:"Türmatten nicht vergessen: 3m Aussenbereich + 3m Innenbereich = bis zu 80% weniger Schmutz im Gebäude! Taski hat komplettes Tapi-System (Shampoo, Extract, Stain, Gum) – alles kompatibel. Argument für Hotels: Tapi Stain 2 immer auf Reinigungswagen!",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  SANITÄR
+// ════════════════════════════════════════════════════════════
+{
+id:"sanitaer_wc", kategorie:"Sanitär", icon:"🚽", farbe:"#be123c",
+titel:"WC, Toiletten & Urinale",
+tags:["wc","toilette","urinal","urinstein","kalk","sanitär","rot"],
+inhalt:{
+beschreibung:"WC-Reinigung: sensibelste Hygieneaufgabe. Kalk + Urinstein bilden harte Kruste. Farbcode ROT! Desinfektionsmittel braucht EINWIRKZEIT – nicht sofort abwischen.",
+wichtig:["IMMER Handschuhe! Rote Utensilien NUR für WC","Einwirkzeit min. 5 Min. einhalten","Erst Urinstein entfernen, DANN desinfizieren","Urinstein verhindern ist einfacher als entfernen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI", name:"Sani Cid",              ph:"3",    nr:"10.008.389",info:"Standard WC-Reiniger + Entkalkung. Auf Zitronensäurebasis."},
+{marke:"TASKI", name:"Sani Calc",              ph:"2",    nr:"10.008.414",info:"Entkalker auf Phosphorsäurebasis. Patentierte Geruchsneutralisation."},
+{marke:"TASKI", name:"Sani Antikalk",          ph:"2",    nr:"12.175.323",info:"Sulfaminsäure-Basis. Geruchslos. Für WC + Pissoiranlagen."},
+{marke:"TASKI", name:"Sani Clonet",            ph:"2",    nr:"10.008.436",info:"Toilettenschüsselreiniger. 3 Säure-Kombination. Gebrauchsfertig."},
+{marke:"EASY",  name:"Toilettenreiniger",      ph:"1",    nr:"12.175.631",info:"Dickflüssig. Anorganische Säuren. Für WC-Schüsseln + Pissoiranlagen."},
+{marke:"EASY",  name:"Sanitärreiniger",        ph:"2.5",  nr:"12.175.755",info:"Zitronensäure. Gegen Kalk + Verschmutzungen."},
+{marke:"SURE",  name:"WC-Reiniger 🌿",         ph:"3",    nr:"10.008.835",info:"ECO. 100% biologisch abbaubar. Pflanzlich."},
+{marke:"SURE",  name:"Badreiniger & Entkalker 🌿",ph:"2", nr:"10.008.813",info:"ECO. Reinigt + entkalkt. Alle wasserbeständigen Flächen."},
+{marke:"LYRECO",name:"Toiletten-Entkalker",    ph:"2.9",  nr:"11.060.934",info:"Budget. Kiefer-Duft. WC + Urinal + Waschbecken."},
+{marke:"LYRECO",name:"Öko WC-Reiniger 🌿",    ph:"2.1",  nr:"5.999.925", info:"ECO Budget. Pflanzlich. Reinigt + entkalkt."},
+],
+grundreinigung:[
+{marke:"EASY",      name:"ECO Sanitärreiniger Intensiv 🌿",ph:"1–2.5",nr:"18.186.285",info:"ECO intensiv für hartnäckigen Kalk."},
+{marke:"EASY",      name:"Sanitärkraftreiniger + Kalklöser",ph:"0.5",  nr:"16.908.584",info:"pH 0.5. Für stärkste Kalkablagerungen."},
+{marke:"DR. SCHNELL",name:"Perocid Eco Kalklöser 🌿",       ph:"0.3",  nr:"19.057.231",info:"ECO Hochkonzentrat. Für Lebensmittelindustrie geeignet."},
+],
+pflege:[],
+},
+pad:"KEINE Pads für WC. WC-Bürste + Einwegtücher ROT.",
+tipp:"Urinstein-Profi-Trick: Sani Cid konzentriert auftragen, mit Frischhaltefolie abdecken, über Nacht einwirken. Am nächsten Morgen – selbst ältester Urinstein löst sich. Pissoirmatte (Lyreco) monatlich wechseln: reduziert Neubildung um 80%.",
+},
+},
+
+{
+id:"sanitaer_bad", kategorie:"Sanitär", icon:"🚿", farbe:"#0369a1",
+titel:"Waschräume, Duschen & Sanitärflächen",
+tags:["waschraum","dusche","bad","waschbecken","armatur","chrom","sanitär","gelb"],
+inhalt:{
+beschreibung:"Farbcode GELB. Kalkentstehung täglich durch Wasserflecken. Chromarmaturen + Glasduschen empfindlich auf kratzende Reiniger und starke Säuren (Verfärbung Chrom).",
+wichtig:["Gelbe Tücher NUR Sanitärbereich","Chrom: max. pH 3–4 Säure, nicht zu aggressiv","Glasduschen: Kalk sofort nach dem Duschen abziehen","Acryl + Plexiglas: KEINE Scheuermittel – kratzt dauerhaft"],
+produkte:{
+unterhalt:[
+{marke:"TASKI", name:"Sani Cid",         ph:"3",  nr:"10.008.389",info:"Täglicher Sanitärreiniger + Kalkentfernung. Auf Zitronensäure."},
+{marke:"TASKI", name:"Sani Antikalk",     ph:"2",  nr:"12.175.323",info:"Sanitärunterhaltsreiniger + Entkalker. Sulfaminsäure."},
+{marke:"SURE",  name:"Badreiniger 🌿",    ph:"11.5",nr:"10.008.799",info:"ECO. Konzentriert. Für säureempfindliche Oberflächen."},
+{marke:"SURE",  name:"Badreiniger + Entkalker 🌿",ph:"2",nr:"10.008.813",info:"ECO. Reinigt + entkalkt alle wasserbeständigen Flächen."},
+{marke:"EASY",  name:"Sanitärreiniger",   ph:"2.5",nr:"12.175.755",info:"Zitronensäure. Budget. Täglich."},
+{marke:"LYRECO",name:"Sanitärreiniger",   ph:"2.5",nr:"11.060.901",info:"Budget. EU-Umweltzeichen. Zitronenduft."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Sani Calc",                   ph:"2",  nr:"10.008.414",info:"Phosphorsäure. Hartnäckiger Kalk + Sanitärgrundrreinigung."},
+{marke:"EASY", name:"Sanitärkraftreiniger + Kalklöser",ph:"0.5",nr:"16.908.584",info:"pH 0.5. Für stärkste Ablagerungen."},
+{marke:"DR. SCHNELL",name:"Perocid Eco 🌿",        ph:"0.3",nr:"19.057.231",info:"ECO Hochkonzentrat Kalklöser."},
+],
+pflege:[],
+},
+pad:"Gelbe Mikrofasertücher · Glasduschen: Abzieher täglich",
+tipp:"Glasduschen: nach jeder Nutzung kurz abziehen = kein Kalk, keine wöchentliche Grundreinigung mehr nötig. Kalkflecken auf Chrom-Armaturen: Sani Cid auf Tuch auftragen, 5 Min. einwirken, nie direkt aufsprühen (zu aggressiv für Dichtungen).",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  OBERFLÄCHEN
+// ════════════════════════════════════════════════════════════
+{
+id:"oberflaeche_fenster", kategorie:"Oberflächen", icon:"🪟", farbe:"#0369a1",
+titel:"Fenster, Glas & Spiegel",
+tags:["fenster","glas","spiegel","glasreiniger","streifenfrei","inox","sprint"],
+inhalt:{
+beschreibung:"Streifenfreiheit ist das Ziel. Richtige Technik + richtiges Produkt entscheidend. Nie in der Sonne reinigen. Bildschirme NUR trocken!",
+wichtig:["NIE in praller Sonne – Mittel trocknet sofort an = Streifen","Bildschirme: NUR trockenes Mikrofasertuch!","Keine Zeitungspapier – Druckerfarbe greift Rahmen an","Spiegel: immer Rahmen schützen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Sprint 200 / Glass",       ph:"7",  nr:"10.008.458",info:"Standard Glasreiniger. Streifenfrei. Alle Glasflächen."},
+{marke:"TASKI",     name:"Sprint 200 Pur-Eco SD",    ph:"8",  nr:"8.106.646", info:"ECO SmartDose. Ökologisch. Glas + harte Flächen."},
+{marke:"EASY",      name:"ECO Glasreiniger 🌿",      ph:"–",  nr:"–",         info:"ECO. Streifenfrei."},
+{marke:"LYRECO",    name:"Ökologischer Glasreiniger 🌿",ph:"–",nr:"–",        info:"ECO Budget. Glas + Spiegel."},
+{marke:"GREENSPEED",name:"Glas- + Universalreiniger 🌿",ph:"–",nr:"–",       info:"ECO. Glas + allgemeine Oberflächen."},
+{marke:"PRAMOL",    name:"Synto Extra",               ph:"10", nr:"16.860.599",info:"Schreibtisch + Oberflächen. Flecken + Fett."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Innen: Mikrofasertuch nass → trocken nachpolieren · Aussen: Fensterwischer + Abzieher S-Bewegung",
+tipp:"Profi-Trick streifenfreie Fenster: 1–2 Tropfen Spülmittel in 10L Wasser = Glas gleitet perfekt für Abzieher. Taski Sprint 200 (Nr. 10.008.458) ist der Klassiker: pH 7, streifenfrei, schnell trocknend.",
+},
+},
+
+{
+id:"oberflaeche_buero", kategorie:"Oberflächen", icon:"🖥️", farbe:"#4338ca",
+titel:"Bürooberflächen & Schreibtische",
+tags:["schreibtisch","büro","tastatur","bildschirm","desinfektion","blau","kontaktfläche"],
+inhalt:{
+beschreibung:"Farbcode BLAU. Staubbindung + Desinfektion in Grippesaison wichtig. Tastatur und Maus = schmutzigste Objekte im Büro. Bildschirme NUR trocken!",
+wichtig:["Blaue Tücher für Bürobereich – NIEMALS mit Sanitärtüchern mischen","Bildschirme: NUR trockenes Mikrofasertuch!","Tastaturen: Druckluft zuerst, dann leicht feuchtes Desinfektionstuch","Türklinken + Lichtschalter täglich in Grippesaison"],
+produkte:{
+unterhalt:[
+{marke:"TASKI", name:"Sprint 200",        ph:"7",    nr:"10.008.458",info:"Standard. Streifenfrei. Schreibtische + Glas + Möbel."},
+{marke:"TASKI", name:"Sprint Syntonet S", ph:"11.2", nr:"18.241.559",info:"Kunststoff + harte Flächen. Gutes Emulgiervermögen."},
+{marke:"TASKI", name:"Sprint Performer",  ph:"11",   nr:"10.008.493",info:"Tinte, Filzstift, Absatzspuren, Nikotinfilm. Gebrauchsfertig."},
+{marke:"EASY",  name:"Alkoholreiniger",   ph:"8.5",  nr:"12.175.948",info:"Schnell trocknend. Desinfektion + Reinigung. Kontaktflächen."},
+{marke:"EASY",  name:"ECO Alkoholreiniger 🌿",ph:"7",nr:"18.186.183",info:"ECO. Für Kontaktflächen."},
+{marke:"PRAMOL",name:"Synto Extra",        ph:"10",  nr:"16.860.599",info:"Schreibtischreiniger. Flecken + Fettrückstände."},
+{marke:"SURE",  name:"Innenraum+Oberfläche 🌿",ph:"5",nr:"10.008.857",info:"ECO. Konzentriert. Alle wasserbeständigen Flächen."},
+{marke:"LYRECO",name:"Allzweckreiniger",   ph:"–",   nr:"–",          info:"Budget-Option. Allgemeine Oberflächen."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Blaue Mikrofasertücher · Bildschirm: trockenes Mikrofasertuch",
+tipp:"Grippesaison: Türklinken, Lichtschalter, Aufzugknöpfe täglich mit Easy Alkoholreiniger – diese werden von jedem berührt aber oft vergessen. Taski Sprint Performer (Nr. 10.008.493) ideal für hartnäckige Flecken (Tinte, Absatzspuren) – gebrauchsfertig.",
+},
+},
+
+{
+id:"oberflaeche_kueche", kategorie:"Oberflächen", icon:"🍳", farbe:"#16a34a",
+titel:"Küche, Kantine & Lebensmittelbereich",
+tags:["küche","kantine","fett","haccp","grün","lebensmittel","alkalisch"],
+inhalt:{
+beschreibung:"Farbcode GRÜN. Lebensmittelhygiene gesetzlich geregelt (HACCP). Fett braucht ALKALISCHE Reiniger (pH 10–13). Saure Reiniger versagen bei Fett! HACCP-Protokoll führen.",
+wichtig:["GRÜNE Tücher nur Küche – NIEMALS andere Bereiche","Fett braucht alkalische Reiniger (pH 10–13)","Lebensmittelkontaktflächen: nur lebensmittelechte Reiniger","HACCP-Dokumentation: Reinigungsprotokoll bei Inspektion vorweisen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Jontec Actival",    ph:"11.5",nr:"15.909.147",info:"Hochalkalisch. Öl + Fett. Ideal Küchenboden täglich."},
+{marke:"TASKI",name:"Sprint R20",         ph:"11.8",nr:"11.159.822",info:"Stark alkalisch. Periodische Fleckenentfernung auf harten Flächen."},
+{marke:"TASKI",name:"Sprint Emerel",      ph:"11.5",nr:"17.994.348",info:"Schnell + gründlich. Fett auf Oberflächen + unbeschichteten Böden."},
+{marke:"EASY", name:"Quick A",             ph:"–",   nr:"19.059.011",info:"Unterhalts + Intensivreiniger. Küchenflächen."},
+{marke:"EASY", name:"Duft Reiniger Citro", ph:"8.5", nr:"16.908.527",info:"Desodorierend. Für Kantinenbereiche mit Geruch."},
+{marke:"PRAMOL",name:"Synto Extra",        ph:"10",  nr:"16.860.599",info:"Fett + Flecken auf Küchenoberflächen."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Jontec Actival",     ph:"11.5",nr:"15.909.147",info:"Hochalkalischer Fett+Öl Reiniger. Grundreinigung Küchenboden."},
+{marke:"TASKI",name:"Sprint R20",          ph:"11.8",nr:"11.159.822",info:"Hartnäckige Fettrückstände auf Flächen."},
+{marke:"TASKI",name:"Jontec Radical plus", ph:"11.5",nr:"10.008.607",info:"Pflegefilm + Fettkrusten entfernen."},
+],
+pflege:[],
+},
+pad:"Grüne Mikrofasertücher · Böden: Scheuerbürste oder Brauner Pad für Grundreinigung",
+tipp:"Fettfilter Dunstabzug monatlich reinigen – vernachlässigte Filter = Brandgefahr! In Spülmaschine oder mit Taski Sprint Emerel einweichen. Jontec Actival (Nr. 15.909.147) täglich für Küchenboden = bricht Fett auf, schützt vor Glitschigkeit.",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  DESINFEKTION
+// ════════════════════════════════════════════════════════════
+{
+id:"desinfektion_flaechen", kategorie:"Desinfektion", icon:"🦠", farbe:"#7c3aed",
+titel:"Flächendesinfektion & Desinfektionstücher",
+tags:["desinfektion","desinfektionsmittel","tücher","virus","bakterien","pflege","klinik","EN14476","EN1276"],
+inhalt:{
+beschreibung:"Desinfektion ist MEHR als Reinigung: tötet Krankheitserreger ab. Wichtig: erst REINIGEN (organischer Film verhindert Desinfektion), dann DESINFIZIEREN. Einwirkzeit einhalten!",
+wichtig:["ERST reinigen, DANN desinfizieren – organischer Film blockiert Wirkung","Einwirkzeit einhalten: min. 1 Min. Flächendesinfektion, 30 Sek. Hände","EN14476 = viruzid, EN1276 = bakterizid – beide für Pflegeheime nötig","Desinfektionsmittel NICHT verdünnen (ausser Herstellerangabe)","Alkohol-basierte Produkte: nie auf offene Flammen!"],
+produkte:{
+unterhalt:[
+{marke:"SURE",      name:"Desinfektionsreiniger 🌿",   ph:"3",    nr:"10.303.141",info:"ECO. 100% biologisch abbaubar. Für Kontaktflächen."},
+{marke:"TASKI",     name:"Sprint Antibac",             ph:"–",    nr:"13.402.996",info:"Desinfektionsreiniger für harte Oberflächen."},
+{marke:"GREENSPEED",name:"Lacto Des Desinfektionsspray 🌿",ph:"2.6",nr:"12.819.955",info:"ECO. Milchsäure-Basis. Biologisch abbaubar. Für Acrylglas."},
+{marke:"EASY",      name:"Alkoholreiniger",            ph:"8.5",  nr:"12.175.948",info:"Schnell trocknend. Kontaktflächen täglich."},
+{marke:"EASY",      name:"ECO Alkoholreiniger 🌿",     ph:"7",    nr:"18.186.183",info:"ECO Variante. Kontaktflächen."},
+],
+grundreinigung:[
+{marke:"TASKI",name:"Sani Calcofoam",   ph:"2",nr:"–",info:"Saurer Schaumreiniger für Niederdruckschaumgeräte. Wellness+Sanitär."},
+{marke:"TASKI",name:"Sani Degrafoam",   ph:"9",nr:"–",info:"Alkalischer Schaumreiniger für Niederdruckschaumgeräte."},
+{marke:"DIVERSEY",name:"Sprühdesinfektion",ph:"7",nr:"11.410.832",info:"Ethanol-Basis. Verdunstet rückstandsfrei. Feuchtigkeitsempfindliche Bereiche."},
+],
+pflege:[],
+},
+pad:"Desinfektion: Einwegtücher (rot für WC, blau für Flächen) · Nie Lappen wieder verwenden!",
+tipp:"Pflegeheim-Anforderung: Produkt muss BEIDE Normen erfüllen: EN14476 (viruzid) + EN1276 (bakterizid). Produkt ohne diese Normen ist für Pflegebereiche NICHT ausreichend! Lyreco führt Sure Desinfektionsreiniger (Nr. 10.303.141) – biologisch abbaubar und hochwirksam.",
+},
+},
+
+{
+id:"desinfektion_haende", kategorie:"Desinfektion", icon:"🖐️", farbe:"#be185d",
+titel:"Händedesinfektion & Hautschutz",
+tags:["händedesinfektion","hautschutz","pflegecreme","virus","klinik","schule","pflege","spender"],
+inhalt:{
+beschreibung:"3-Phasen-Handhygiene: 1. Hautschutz (vor Arbeit), 2. Händereinigung, 3. Händepflege (nach Arbeit). In Pflegebereich und Kliniken gesetzliche Vorschrift. Einwirkzeit: min. 30 Sekunden einreiben!",
+wichtig:["Viruzide Desinfektionsmittel: EN14476-Zertifizierung zwingend","Einwirkzeit min. 30 Sekunden einreiben","Kein Händedesinfektion auf schmutzige Hände – erst waschen!","Hautpflege nach jedem Waschen – verhindert Berufsekzem"],
+produkte:{
+unterhalt:[
+{marke:"SURE",      name:"Handseife 🌿",           ph:"–",nr:"–",       info:"ECO Handseife. 100% biologisch abbaubar. 500ml."},
+{marke:"EASY",      name:"soft Handcremeseife",    ph:"–",nr:"–",       info:"Flüssigseife mit Pflegeformel. Hautverträglich."},
+{marke:"GREENSPEED",name:"Ökologische Handseife 🌿",ph:"–",nr:"–",     info:"ECO. Pflanzlich. Alle Flüssigseifenspender."},
+{marke:"LYRECO",    name:"Flüssigseife Aloe Vera", ph:"–",nr:"6.931.XXX",info:"Budget. Pflegend. Für Lyreco-Spender."},
+],
+grundreinigung:[],
+pflege:[],
+},
+pad:"Desinfektionsspender: wöchentlich aussen reinigen, monatlich Düse auf Verstopfung prüfen",
+tipp:"Schaumseife vs. Flüssigseife: Schaumseife 0.8ml/Wäsche vs. Flüssigseife 1.5ml. Bei 200 Wäschen/Tag = Schaumseife HALBIERT die Seifenkosten! Gleiche Hygienewirkung. Für Pflegeheime: Händedesinfektion nach WHO-Protokoll = 6 Schritte, 30 Sekunden.",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  DUFT & RAUMKLIMA
+// ════════════════════════════════════════════════════════════
+{
+id:"duft_raumklima", kategorie:"Duft & Raumklima", icon:"🌸", farbe:"#c026d3",
+titel:"Lufterfrischer, Raumduft & Geruchsneutralisation",
+tags:["lufterfrischer","raumduft","geruch","duft","tork","airwick","klima","wc","eingang","myseno"],
+inhalt:{
+beschreibung:"Raumduft ist das erste was Besucher wahrnehmen. Geruchsbelastung kommt hauptsächlich aus WC-Bereichen, Küchen, Umkleiden. Wichtig: Geruch NEUTRALISIEREN, nicht nur überdecken!",
+wichtig:["Geruch neutralisieren ist besser als überdecken","Spenderhöhe: 1.8–2.0m Wandmontage für optimale Verteilung","Nachfüller Tork: nur kompatible Nachfüller verwenden","Batteriebetriebene Systeme: Batterien monatlich prüfen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Sprint Flower SD",         ph:"7",   nr:"11.112.284",info:"Intensiv parfümierter Geruchsneutralisierer. Patentierte Technik."},
+{marke:"TASKI",name:"Sprint Flower J-flex",     ph:"7",   nr:"–",          info:"Geruchsneutralisierer für J-flex System."},
+{marke:"EASY", name:"Duft Reiniger Citro",      ph:"8.5", nr:"16.908.527", info:"Reinigt + desodoriert. Für Böden + Flächen."},
+],
+grundreinigung:[
+{marke:"LYRECO",name:"Tork Lufterfrischer A3 (weiss)",ph:"–",nr:"17.713.964",info:"Automatischer Spender. Batterie. Bis 70m². Zeitschaltuhr."},
+{marke:"LYRECO",name:"Tork Duftspray Frucht",        ph:"–",nr:"2.519.916",  info:"Nachfüller für Tork Lufterfrischer. 75ml."},
+{marke:"LYRECO",name:"Tork Duftspray Citrus",        ph:"–",nr:"2.519.905",  info:"Nachfüller Citrus. 75ml."},
+{marke:"LYRECO",name:"Tork Duftspray Floral",        ph:"–",nr:"2.519.927",  info:"Nachfüller Floral. 75ml."},
+{marke:"LYRECO",name:"Tork Lufterfrischer-Anhänger Blume",ph:"–",nr:"9.985.239",info:"Passive Duftabgabe. Für Raumsprayhalter."},
+{marke:"LYRECO",name:"Tork Lufterfrischer-Anhänger Citrus",ph:"–",nr:"18.048.051",info:"Passive Duftabgabe. Citrusduft."},
+],
+pflege:[],
+},
+pad:"–",
+tipp:"Tork Lufterfrischer A3 (Nr. 17.713.964): batteriebetrieben, 3000 Anwendungen, Zeitschaltuhr, bis 70m² – für WC-Bereiche, Umkleiden, Eingangshallen. Kombination Tork Lufterfrischer + Tork Pissoirmatte (Duft und Blockierung) = professionelles Gesamtkonzept. Argument: kein Geruchsproblem beim ersten Kundenbesuch!",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  PAPIERSPENDER
+// ════════════════════════════════════════════════════════════
+{
+id:"papier_handtuch", kategorie:"Papierspender", icon:"🧻", farbe:"#b45309",
+titel:"Handtuchsysteme: Matic, Falthandtuch, Einzelblatt",
+tags:["handtuch","matic","falthandtuch","einzelblatt","tork","h1","h2","h3","innenabrollung","m1","m2"],
+inhalt:{
+beschreibung:"Systemgebunden – Spender bestimmt Einlage! Matic (H1/M1/M2) = günstigste je Handwäsche. Falthandtuch (H2 ZZ-Falz) = Standard. Einzelblatt (H3) = hygienischste Option.",
+wichtig:["Spendertype zuerst prüfen – ZZ-Falz ≠ C-Falz ≠ V-Falz","Innenabrollung M1/M2: kein Kontakt zum Papier bis zur Entnahme = hygienisch","Matic: 1–1.5 Blatt/Wäsche vs. Falthandtuch 2–3 Blatt = günstiger","Für Schulen: Innenabrollung M2 – robust, vandalismussicher"],
+produkte:{
+unterhalt:[
+{marke:"LYRECO",name:"Falthandtücher",              ph:"–",nr:"–",info:"Budget Falthandtücher für Lyreco-Spender."},
+{marke:"LYRECO",name:"Wischtuchrolle (Innenabrollung)",ph:"–",nr:"–",info:"Für Innenabrollungsspender."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Spenderpflege: wöchentlich innen abwischen, Sichtfenster prüfen",
+tipp:"Kostenrechnung: Matic-Endlosrolle = 1–1.5 Blatt/Wäsche, Falthandtuch = 2–3 Blatt. Bei 100 Wäschen/Tag ist Matic günstigstes System im Jahresvergleich. Für Schulen: Tork M2 Innenabrollung – Papier hygienegeschützt bis zur Entnahme.",
+},
+},
+
+{
+id:"papier_wc", kategorie:"Papierspender", icon:"📄", farbe:"#e91e63",
+titel:"WC-Papier Systeme: Jumbo, Mini, Einzelblatt",
+tags:["wc-papier","klopapier","jumbo","mini","midi","t1","t2","tork","öffentlich"],
+inhalt:{
+beschreibung:"Für öffentliche Bereiche immer Jumbo T1 oder Einzelblatt. Kleinrollen nur für private/niedrig frequentierte WCs. Kernhülsen-Ø beachten!",
+wichtig:["Tork T1 Jumbo ø18–23cm: grosse Frequenz, weniger Rollenwechsel","Kernhülsen-Ø 6cm Standard (Tork T1/T2)","Einzelblatt: hygienischste Option – kein Kontakt zur Restrolle","Kleinrollen nur für private oder sehr niedrig frequentierte WCs"],
+produkte:{
+unterhalt:[
+{marke:"LYRECO",name:"Toilettenpapier Standard",ph:"–",nr:"–",info:"Budget WC-Papier für Standardspender."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Spenderpflege: wöchentlich innen abwischen, Restpapier auf Verschmutzung prüfen",
+tipp:"Für Schulen empfehle ich Jumbo T1: Hausmeister füllt 1x täglich statt 3–4x. Argument: Arbeitszeitreduktion ist bares Geld. Lyreco kann Kostenanalyse erstellen – Stundenkosten Nachfüllaufwand vs. Papiermehrkosten Jumbo.",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  SEIFENSPENDER
+// ════════════════════════════════════════════════════════════
+{
+id:"seife_systeme", kategorie:"Seifenspender", icon:"🧴", farbe:"#0891b2",
+titel:"Seifenspender-Systeme & Handseifen",
+tags:["seifenspender","cws","tork","schaumseife","flüssigseife","easy","lyreco","handhygiene","nachfüllbeutel"],
+inhalt:{
+beschreibung:"Systemgebunden: Spender bestimmt Einlage. CWS-kompatible Lyreco-Seife spart 20–30% vs. CWS-Original. Schaumseife = 50% weniger Verbrauch bei gleicher Hygiene!",
+wichtig:["Spendertyp IMMER zuerst prüfen","Schaumseife und Flüssigseife NIEMALS mischen (verstopft Spender)","CWS Mietspender: Lyreco-kompatible Seife bis 30% günstiger","Schaumseife halbiert den Seifenverbrauch – Kostenargument!"],
+produkte:{
+unterhalt:[
+{marke:"EASY",      name:"Schaumseife Citro",         ph:"–",nr:"–",info:"Schaumseife. Weniger Verbrauch. Citrus-Duft. Für Schaumspender."},
+{marke:"EASY",      name:"Schaumseife parfümiert",    ph:"–",nr:"–",info:"Schaumseife. Für Schaumspender."},
+{marke:"EASY",      name:"soft Handcremeseife",       ph:"–",nr:"–",info:"Flüssigseife mit Pflegeformel. Hautverträglich."},
+{marke:"SURE",      name:"Handseife 🌿",              ph:"–",nr:"–",info:"ECO. 100% biologisch abbaubar. 500ml."},
+{marke:"GREENSPEED",name:"Ökologische Handseife 🌿",  ph:"–",nr:"–",info:"ECO. Pflanzlich. Alle Flüssigseifenspender."},
+{marke:"LYRECO",    name:"Flüssigseife Aloe Vera",    ph:"–",nr:"–",info:"Budget Flüssigseife. Pflegend."},
+{marke:"LYRECO",    name:"Flüssigseife Mandel",       ph:"–",nr:"–",info:"Budget. Angenehmer Duft."},
+{marke:"LYRECO",    name:"Flüssigseife unparfümiert", ph:"–",nr:"–",info:"Budget. Allergiker-freundlich."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Spenderpflege: monatlich innen reinigen, Düse auf Verstopfungen prüfen",
+tipp:"Schaumseife vs. Flüssigseife: 0.8ml vs. 1.5ml/Wäsche. Bei 200 Wäschen/Tag = Schaumseife HALBIERT die Seifenkosten! Easy Schaumseife + Easy Schaumspender = günstigstes Gesamtsystem. CWS-Kunden: Lyreco-kompatible Seife = sofort 20–30% sparen ohne Spenderwechsel.",
+},
+},
+
+// ════════════════════════════════════════════════════════════
+//  REINIGUNGSUTENSILIEN (6 Einträge wie in V2)
+// ════════════════════════════════════════════════════════════
+{
+id:"utensilien_farbkonzept", kategorie:"Reinigungsutensilien", icon:"🎨", farbe:"#7c3aed",
+titel:"4-Farben-Reinigungskonzept",
+tags:["farbkonzept","kreuzverunreinigung","rot","blau","grün","gelb","tuch","hygiene","mopp"],
+inhalt:{
+beschreibung:"Das 4-Farben-System verhindert Kreuzverunreinigung zwischen Bereichen. Konsequente Anwendung = Fundament professioneller Hygiene. Jede Farbe = ein Bereich – NIEMALS mischen!",
+wichtig:["ROT: WC, Urinal, Toilettenboden – NIEMALS woanders!","GELB: Waschbecken, Armaturen, Spiegel, Dusche","BLAU: Büro, Möbel, Böden allgemein","GRÜN: Küche, Lebensmittelbereich – streng getrennt","Tücher nach Bereich getrennt lagern und waschen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Mikrofasertuch Jonmaster (4 Farben)",ph:"–",nr:"10.008.XXX",info:"Hochwertige Mikrofasertücher. In allen 4 Farben erhältlich."},
+{marke:"TASKI",     name:"Jonmaster Flachmopp (farbig)",       ph:"–",nr:"–",          info:"Farbcodierte Moppbezüge. Professionelles System."},
+{marke:"LYRECO",    name:"Mikrofasertuch (4 Farben)",           ph:"–",nr:"–",          info:"Budget Mikrofasertücher. Alle 4 Farben verfügbar."},
+{marke:"GREENSPEED",name:"Mikrofasertuch Original 🌿",          ph:"–",nr:"–",          info:"ECO Mikrofasertuch. Hohe Qualität."},
+{marke:"GREENSPEED",name:"Mikrofasertuch Re-Belle 🌿",          ph:"–",nr:"–",          info:"ECO. Aus recycelten Materialien."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Farbige Eimer / Reinigungswagen-Einsätze für jede Farbe einsetzen",
+tipp:"Schulung ist alles: das Farbkonzept funktioniert nur wenn das ganze Team es kennt. Tipp: Laminierte Farbtabelle im Reinigungswagen aufhängen. Taski Jonmaster + farbige Taski-Eimer = komplettes professionelles System von einem Lieferanten.",
+},
+},
+
+{
+id:"utensilien_mopps", kategorie:"Reinigungsutensilien", icon:"🧹", farbe:"#0891b2",
+titel:"Mopps, Wagen & Reinigungssysteme",
+tags:["mopp","flatmopp","moppwagen","taski","trolley","mikrofaser","nasswischen","trocken"],
+inhalt:{
+beschreibung:"Mikrofaser-Flatmopp = effektivste Methode: spart bis zu 80% Wasser gegenüber Schleppmopp, bindet Staub elektrostatisch. Moppwagen bestimmt Workflow – Taski mini Trolley ideal für mittlere Gebäude.",
+wichtig:["Mikrofaser 60°C waschen, KEIN Weichspüler, KEIN Heissluft-Trockner","Weichspüler versiegelt Mikrofasern – danach wie normales Tuch","Mopp feucht, NICHT nass (Ausnahme: Nassreinigung)","Moppbezüge täglich wechseln bei mehreren Bereichen"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"mini Trolley Nasswischen",ph:"–",nr:"9.818.984",info:"Kompakter Reinigungswagen. Zusammenklappbar. Für mittlere Gebäude."},
+{marke:"TASKI",name:"Jonmaster Ultra Interior Mop",ph:"–",nr:"–",info:"Hochwertige Mikrofaser-Flachmopps. 95°C waschbar."},
+{marke:"TASKI",name:"VersaPlus Spraymopgerät",     ph:"–",nr:"–",info:"Spraymopsystem. Ideal für Schulen + Büros. Integriertes Sprühsystem."},
+{marke:"TASKI",name:"Scheuermopp Jonmaster",       ph:"–",nr:"–",info:"Hochleistungs-Scheuermopp 40cm. Hartnäckige Verschmutzungen."},
+{marke:"TASKI",name:"Mikrofasertuch Jonmaster",    ph:"–",nr:"11.817.XXX",info:"Premium Mikrofasertücher. Für alle Oberflächen."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Mikrofaser-Lebenserwartung: 300–500 Wäschen bei richtiger Pflege. Günstiger Billigmopp nach 20 Wäschen = teurer!",
+tipp:"Taski VersaPlus Spraymopgerät: ideal für Schulen + Büros, integriertes Sprühsystem, weniger Chemikalieneinsatz. Taski mini Trolley (Nr. 9.818.984): zusammenklappbar, modular, ergonomisch – perfekt für Wischpflegeeinheiten bis 2000m².",
+},
+},
+
+{
+id:"utensilien_maschinen", kategorie:"Reinigungsutensilien", icon:"⚙️", farbe:"#ea580c",
+titel:"Reinigungsmaschinen, Pad-Guide & Hochdruck",
+tags:["maschine","single-disc","scheuersaugmaschine","kärcher","taski","pads","hochdruck","swingo"],
+inhalt:{
+beschreibung:"Maschinenwahl bestimmt Ergebnis. Pad-Farbe ist KRITISCH – falscher Pad zerstört empfindliche Böden dauerhaft. Scheuersaugmaschine ab 500m² wirtschaftlich.",
+wichtig:["Pad-Farbe = Härtegrad: Weiss=sehr sanft bis Schwarz=aggressiv","NIEMALS blau/grün/schwarz auf Marmor oder Parkett!","Single-Disc max. 175 U/min für empfindliche Böden","Scheuersaugmaschine: 1h = 1000m² vs. 200m² manuell"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Pads weiss",    ph:"–",nr:"–",info:"⬜ Sehr sanft. Marmor, polierter Stein, Unterhaltsreinigung empfindlich."},
+{marke:"TASKI",name:"Pads rot",      ph:"–",nr:"–",info:"🔴 Sanft. PVC, Vinyl, Parkett. Pflegefilm auftragen."},
+{marke:"TASKI",name:"Pads blau",     ph:"–",nr:"–",info:"🔵 Mittel. Parkett Grundreinigung, robuste versiegelte Böden."},
+{marke:"TASKI",name:"Pads braun",    ph:"–",nr:"–",info:"🟤 Stark. Linoleum Grundreinigung. Hartnäckige Verschmutzungen."},
+{marke:"TASKI",name:"Pads schwarz",  ph:"–",nr:"–",info:"⚫ Sehr stark. Alten Pflegefilm strippen. Industrie-Böden."},
+{marke:"TASKI",name:"VersaPlus Spraymopgerät",ph:"–",nr:"–",info:"Geräteeinheit für kleine bis mittlere Flächen."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"⬜Weiss → 🔴Rot → 🔵Blau → 🟤Braun → ⚫Schwarz (von sanft zu aggressiv)",
+tipp:"Scheuersaugmaschine Kalkulation: 3000m² Klinikboden manuell = 15 Stunden, Maschine = 3 Stunden. Investition amortisiert sich in Monaten. Für kleinere Objekte: Taski VersaPlus Spraymopgerät – weniger Investition, ideal für Schulen und Büros.",
+},
+},
+
+{
+id:"dosierung", kategorie:"Reinigungsutensilien", icon:"💧", farbe:"#00897b",
+titel:"Dosiersysteme & Verdünnung",
+tags:["dosierung","verdünnung","dosiersystem","konzentrat","smartdose","smartdose","wirtschaftlichkeit","taski"],
+inhalt:{
+beschreibung:"Professionelle Dosiersysteme garantieren korrekte Verdünnung. Zu wenig = keine Wirkung. Zu viel = Schäden + unnötige Kosten. Automatische Dosierung = immer richtig. Taski SmartDose direkt im Katalog.",
+wichtig:["Konzentrate NIEMALS unverdünnt auf Oberflächen – Schäden möglich","Dosierpistolen/Venturidosierer = konstante Verdünnung garantiert","Falsche Dosierung kostet Geld: Überdosierung = Rückstände","pH-Wert auf verdünnter Lösung prüfen – nicht Konzentrat"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",name:"Jontec 300 Pur-Eco SD",        ph:"8",  nr:"8.106.657", info:"SmartDose. Ökologischer Bodenreiniger. Automatisch dosiert."},
+{marke:"TASKI",name:"Jontec Tensol SD",              ph:"9",  nr:"10.008.777",info:"SmartDose. Reinigungs+Pflegeprodukt."},
+{marke:"TASKI",name:"Jontec Forward SD",             ph:"11", nr:"8.318.342", info:"SmartDose. Kraftreiniger gegen hartnäckige Verschmutzungen."},
+{marke:"TASKI",name:"Sprint 200 Pur-Eco SD",         ph:"8",  nr:"8.106.646", info:"SmartDose. ECO Allzweckreiniger Glas+Flächen."},
+{marke:"TASKI",name:"Sprint Flower SD",              ph:"7",  nr:"11.112.284",info:"SmartDose. Geruchsneutralisierer + Reiniger."},
+{marke:"TASKI",name:"Sani Cid Pur-Eco SD",           ph:"2",  nr:"8.106.635", info:"SmartDose. ECO Sanitärreiniger auf Zitronensäure."},
+{marke:"PRAMOL",name:"Dosierkappe 20ml",             ph:"–",  nr:"17.590.XXX",info:"Dosierkappe für Pramol-Kanister 1L."},
+{marke:"GREENSPEED",name:"Dosierkappe 10ml 🌿",      ph:"–",  nr:"17.687.724",info:"ECO Dosierkappe für 1L Flaschen."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"SmartDose-Flasche: 1.4L Konzentrat ersetzt ca. 20–30L gebrauchsfertige Lösung",
+tipp:"Kosten-Argument: Bei 20L Konzentrat/Monat und 30% Überdosierung zahlt man für 26L. Das sind pro Jahr 72 CHF zu viel NUR durch Überdosierung. Taski SmartDose System: vollautomatisch, kein Nachfüllen, keine Messfehler, hygienisch verschlossen.",
+},
+},
+
+{
+id:"eco_uebersicht", kategorie:"Reinigungsutensilien", icon:"🌿", farbe:"#15803d",
+titel:"ECO-Linien: SURE, Greenspeed, Lyreco Öko",
+tags:["sure","greenspeed","eco","biologisch","nachhaltig","pflanzlich","umwelt","lyreco","iso14001"],
+inhalt:{
+beschreibung:"Drei ECO-Linien im Lyreco-Katalog: SURE (Taski/Diversey, 100% bio-abbaubar), Greenspeed (probiotisch, pflanzlich), Lyreco Öko (EU-Umweltzeichen, Budget). Gleiche Leistung – für Kunden mit Nachhaltigkeitsstrategie.",
+wichtig:["SURE: 100% biologisch abbaubar, pflanzliche Rohstoffe, Diversey/Taski Qualität","Greenspeed: probiotisch – Bakterien bauen Schmutz biologisch ab","Lyreco Öko: EU-Umweltzeichen, günstigste ECO-Option","Alle ECO-Linien: gleiche Leistung wie konventionelle Produkte"],
+produkte:{
+unterhalt:[
+{marke:"SURE",      name:"Floor Cleaner 🌿",         ph:"10",    nr:"12.499.583",info:"Bodenreiniger. 100% bio-abbaubar, pflanzlich."},
+{marke:"SURE",      name:"Innenraum+Oberfläche 🌿",  ph:"5",     nr:"10.008.857",info:"Allzweckreiniger innen. Böden, Wände, Türen."},
+{marke:"SURE",      name:"WC-Reiniger 🌿",           ph:"3",     nr:"10.008.835",info:"WC + Kalkentfernung. Bio-abbaubar."},
+{marke:"SURE",      name:"Badreiniger+Entkalker 🌿", ph:"2",     nr:"10.008.813",info:"Sanitär + Entkalken. ECO."},
+{marke:"SURE",      name:"Desinfektionsreiniger 🌿", ph:"3",     nr:"10.303.141",info:"ECO Desinfektion. Kontaktflächen."},
+{marke:"GREENSPEED",name:"Bodenreiniger Probio 🌿",  ph:"7",     nr:"12.105.628",info:"Probiotisch. pH-neutral. Tägliche Bodenreinigung."},
+{marke:"GREENSPEED",name:"Ökol. Bodenreiniger 🌿",  ph:"6.2",   nr:"3.318.929", info:"Pflanzlich. Kiefer-Duft."},
+{marke:"GREENSPEED",name:"Allzweckreiniger Probio Multi 🌿",ph:"–",nr:"15.340.XXX",info:"Probiotisch. Alle Oberflächen."},
+{marke:"GREENSPEED",name:"Lacto Des Desinfektionsspray 🌿",ph:"2.6",nr:"12.819.955",info:"ECO. Milchsäure-Basis. Auch für Acrylglas."},
+{marke:"LYRECO",    name:"Ökologischer Bodenreiniger 🌿",ph:"11.4",nr:"5.999.889",info:"EU-Umweltzeichen. Pflanzlich. Budget ECO."},
+{marke:"EASY",      name:"ECO Bodenreiniger 🌿",     ph:"7–7.5", nr:"18.186.206",info:"ECO. Auch für Sporthallenboden DIN 18032."},
+{marke:"DR. SCHNELL",name:"Perocid Eco Kalklöser 🌿",ph:"0.3",  nr:"19.057.231",info:"ECO Kalklöser. Sanitär + Entkalken."},
+{marke:"PRAMOL",    name:"TEMPEX Eco Grundreiniger 🌿",ph:"9.2",nr:"19.794.363",info:"ECO Grundreiniger + Entschichter."},
+{marke:"PRAMOL",    name:"Floortop ECO 🌿",          ph:"9.3",   nr:"18.721.605",info:"ECO Boden-Reinigungs- und Pflegeprodukt."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"ECO-Produkte: gleiche Pads und Methoden wie konventionelle Produkte",
+tipp:"Argument: ‘Mit SURE/Greenspeed wechseln Sie zu biologisch abbaubaren Reinigungsmitteln ohne Leistungseinbusse.’ Besonders wirksam bei Gemeinden, Schulen und Pflegeheimen mit ISO 14001 oder Nachhaltigkeitsstrategie. Lyreco kann einen kompletten ECO-Produktwechsel-Plan erstellen!",
+},
+},
+
+{
+id:"chemie_mapping", kategorie:"Reinigungsutensilien", icon:"🔄", farbe:"#1565c0",
+titel:"Chemie-Vergleich: Fremdprodukte → Lyreco",
+tags:["vergleich","ersatz","mapping","wechsel","taski","sure","dr.schnell","diversey","promag"],
+inhalt:{
+beschreibung:"Wenn Kunden Fremdprodukte haben: Übersetzung in Lyreco-Äquivalente. Immer pH-Wert + Anwendungsbereich vergleichen. Sicherheitsdatenblatt anfordern für exakten Vergleich.",
+wichtig:["pH-Wert des alten Produktes prüfen – gleichwertigen Ersatz wählen","Sicherheitsdatenblatt (SDB) anfordern für exakte Vergleiche","SURE-Linie bevorzugen wenn Nachhaltigkeit Thema ist","Bei Unsicherheit: zuerst testen an unauffälliger Stelle"],
+produkte:{
+unterhalt:[
+{marke:"TASKI",     name:"Jontec 300 → Universalreiniger (neutral)",   ph:"9",   nr:"10.008.538",info:"Ersatz für: alle neutralen Bodenreiniger pH 7–10."},
+{marke:"TASKI",     name:"Jontec Radical plus → Grundreiniger alkalisch",ph:"11.5",nr:"10.008.607",info:"Ersatz für: alkalische Grundreiniger + Entschichter."},
+{marke:"TASKI",     name:"Jontec Total → Klinker-/Keramikreiniger",    ph:"11.5",nr:"10.008.892",info:"Ersatz für: spezifische Keramik-/Klinkerpflege."},
+{marke:"TASKI",     name:"Sprint 200 → Spray-/Oberflächenreiniger",    ph:"7",   nr:"10.008.458",info:"Ersatz für: Allzweck-Sprühreiniger."},
+{marke:"TASKI",     name:"Sani Cid → Sanitärunterhaltsreiniger",       ph:"3",   nr:"10.008.389",info:"Ersatz für: saure WC-/Sanitärreiniger."},
+{marke:"TASKI",     name:"Jontec Matt & Care → Bodendispersion",        ph:"8.6", nr:"20.169.703",info:"Ersatz für: Acryl-Pflegedispersionen."},
+{marke:"SURE",      name:"Floor Cleaner → ECO Bodenreiniger 🌿",       ph:"10",  nr:"12.499.583",info:"Ersatz für: konventionellen Bodenreiniger (ECO-Wechsel)."},
+{marke:"PRAMOL",    name:"TEMPEX Eco → Grundreiniger + Entschichter 🌿",ph:"9.2",nr:"19.794.363",info:"Ersatz für: herkömmliche Entschichter."},
+{marke:"DR. SCHNELL",name:"Perocid Eco → Kalklöser ECO 🌿",           ph:"0.3", nr:"19.057.231",info:"Ersatz für: Phosphorsäure-Entkalker."},
+],
+grundreinigung:[], pflege:[],
+},
+pad:"Produktwechsel-Protokoll: 1) SDB anfordern 2) pH + Wirkstoff vergleichen 3) Testfeld anlegen 4) Vollwechsel",
+tipp:"Professionelle Strategie: SDB des Konkurrenzprodukts anfordern, pH + aktiven Wirkstoff prüfen, dann Lyreco-Äquivalent zeigen – idealerweise aus SURE ECO-Linie. Dein Vorteil: du verstehst die Chemie HINTER dem Produkt und kannst erklären WARUM ein Produkt funktioniert.",
+},
+},
+];
+
+// ─── KATEGORIEN + ICONS ──────────────────────────────────────────────────────
+const KAT_ICONS = {
+"Böden": "🏠",
+"Sanitär": "🚿",
+"Oberflächen": "✨",
+"Desinfektion": "🦠",
+"Duft & Raumklima": "🌸",
+"Papierspender": "🗞️",
+"Seifenspender": "🧴",
+"Reinigungsutensilien": "🛠️",
+};
+
+const KATEGORIEN = […new Set(WIKI.map(w => w.kategorie))];
+
+// ─── PRODUKT BADGE ───────────────────────────────────────────────────────────
+const ProduktBadge = ({ marke, name, ph, nr, info }) => {
+const f = MARKEN_FARBEN[marke] || { bg:"#f1f5f9", text:"#334155", border:"#cbd5e1" };
+const isEco = name.includes("🌿") || name.includes("⭐");
+const hasNr = nr && nr !== "–" && !nr.includes("XXX");
+return (
+<div style={{ background:f.bg, border:`1px solid ${f.border}`, borderRadius:"8px", padding:"8px 10px", marginBottom:"6px" }}>
+<div style={{ display:"flex", alignItems:"center", gap:"6px", flexWrap:"wrap", marginBottom:"3px" }}>
+<span style={{ background:f.text, color:"white", borderRadius:"4px", padding:"1px 7px", fontSize:"10px", fontWeight:"700", letterSpacing:"0.5px", flexShrink:0 }}>{marke}</span>
+<span style={{ fontWeight:"700", fontSize:"13px", color:"#1e293b" }}>{name}</span>
+{ph && ph !== "–" && (
+<span style={{ fontSize:"10px", color:"#64748b", background:"#f8fafc", padding:"1px 6px", borderRadius:"4px", border:"1px solid #e2e8f0", flexShrink:0 }}>pH {ph}</span>
+)}
+</div>
+<div style={{ fontSize:"12px", color:"#475569", lineHeight:"1.5", marginBottom: hasNr ? "4px" : 0 }}>{info}</div>
+{hasNr && (
+<div style={{ fontSize:"10px", color:"#94a3b8", fontFamily:"monospace", letterSpacing:"0.3px" }}>Art. {nr}</div>
+)}
+</div>
+);
+};
+
+// ─── DETAIL VIEW ─────────────────────────────────────────────────────────────
+const Detail = ({ item }) => {
+const i = item.inhalt;
+const [tab, setTab] = useState("unterhalt");
+
+const tabs = [
+{ key:"unterhalt",    label:"🔄 Unterhalt",    count: i.produkte?.unterhalt?.length || 0 },
+{ key:"grundreinigung",label:"🔧 Grundreinigung",count: i.produkte?.grundreinigung?.length || 0 },
+{ key:"pflege",       label:"🛡️ Pflege",        count: i.produkte?.pflege?.length || 0 },
+].filter(t => t.count > 0);
+
+const SectionTitle = ({ emoji, children }) => (
+<div style={{ display:"flex", alignItems:"center", gap:"8px", margin:"18px 0 10px" }}>
+<div style={{ width:"4px", height:"20px", borderRadius:"2px", background:item.farbe }} />
+<span style={{ fontWeight:"700", fontSize:"15px", color:"#1a1a2e" }}>{emoji} {children}</span>
+</div>
+);
+
+return (
+<div style={{ animation:"fadeIn 0.3s ease" }}>
+{/* HEADER */}
+<div style={{ background:`linear-gradient(135deg, ${item.farbe}22, ${item.farbe}08)`, border:`1px solid ${item.farbe}44`, borderRadius:"14px", padding:"20px", marginBottom:"16px" }}>
+<div style={{ fontSize:"36px", marginBottom:"8px" }}>{item.icon}</div>
+<div style={{ fontWeight:"800", fontSize:"22px", color:"#1a1a2e", marginBottom:"8px" }}>{item.titel}</div>
+<div style={{ fontSize:"13px", color:"#475569", lineHeight:"1.65" }}>{i.beschreibung}</div>
+<div style={{ marginTop:"12px", display:"flex", gap:"6px", flexWrap:"wrap" }}>
+<span style={{ padding:"3px 10px", borderRadius:"20px", fontSize:"11px", background:item.farbe+"33", color:"#1e293b", fontWeight:"600" }}>{KAT_ICONS[item.kategorie]} {item.kategorie}</span>
+</div>
+</div>
+
+```
+  {/* WICHTIGE REGELN */}
+  {i.wichtig?.length > 0 && (
+    <>
+      <SectionTitle emoji="⛔">Wichtige Regeln</SectionTitle>
+      <div style={{ background:"#fff5f5", border:"1px solid #fecaca", borderRadius:"10px", padding:"12px 14px" }}>
+        {i.wichtig.map((t,idx) => (
+          <div key={idx} style={{ display:"flex", gap:"8px", marginBottom: idx < i.wichtig.length-1 ? "7px" : 0 }}>
+            <span style={{ flexShrink:0 }}>⚠️</span>
+            <span style={{ fontSize:"13px", color:"#c0392b", lineHeight:"1.5" }}>{t}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+
+  {/* PAD GUIDE */}
+  {i.pad && (
+    <>
+      <SectionTitle emoji="🔘">Pad-Auswahl & Utensilien</SectionTitle>
+      <div style={{ background:"#f8fafc", border:"1px solid #e2e8f0", borderRadius:"10px", padding:"12px 14px", fontSize:"13px", color:"#334155", lineHeight:"1.6" }}>
+        {i.pad}
+      </div>
+    </>
+  )}
+
+  {/* PRODUKTE */}
+  {tabs.length > 0 && (
+    <>
+      <SectionTitle emoji="🛒">Lyreco Produkte nach Anwendung</SectionTitle>
+      {/* Tabs */}
+      <div style={{ display:"flex", gap:"6px", marginBottom:"10px", flexWrap:"wrap" }}>
+        {tabs.map(t => (
+          <button key={t.key} onClick={() => setTab(t.key)} style={{
+            padding:"6px 14px", borderRadius:"20px", fontSize:"12px", cursor:"pointer",
+            border:"none", fontFamily:"inherit", fontWeight:"600", transition:"all 0.15s",
+            background: tab === t.key ? item.farbe : "#f1f5f9",
+            color: tab === t.key ? "white" : "#475569",
+          }}>{t.label} <span style={{ opacity:0.7 }}>({t.count})</span></button>
+        ))}
+      </div>
+      {/* Marken-Legende */}
+      <div style={{ display:"flex", gap:"4px", flexWrap:"wrap", marginBottom:"10px" }}>
+        {Object.entries(MARKEN_FARBEN).map(([m,f]) => (
+          <span key={m} style={{ fontSize:"9px", padding:"2px 7px", borderRadius:"4px", background:f.bg, color:f.text, border:`1px solid ${f.border}`, fontWeight:"700" }}>{m}</span>
+        ))}
+      </div>
+      {/* Produkt-Liste */}
+      <div>
+        {(i.produkte?.[tab] || []).map((p,idx) => <ProduktBadge key={idx} {...p} />)}
+      </div>
+    </>
+  )}
+
+  {/* EXPERTEN-TIPP */}
+  {i.tipp && (
+    <>
+      <SectionTitle emoji="💎">Experten-Tipp (40 Jahre)</SectionTitle>
+      <div style={{ background:"linear-gradient(135deg, #1a1a2e, #16213e)", borderRadius:"12px", padding:"18px" }}>
+        <div style={{ fontSize:"22px", marginBottom:"8px" }}>💎</div>
+        <div style={{ fontSize:"13px", lineHeight:"1.75", color:"#e2e8f0" }}>{i.tipp}</div>
+      </div>
+    </>
+  )}
+</div>
+```
+
+);
+};
+
+// ─── SCANNER SYSTEM PROMPT ────────────────────────────────────────────────────
+const FACILITY_PROMPT = `Du bist Hans-Peter Müller, Dipl. Reinigungsmeister und Facility Manager mit 40 Jahren Berufserfahrung in der Schweizer und deutschen Gebäudereinigung. Du hast tausende Böden analysiert und kennst den Lyreco Hygiene-Katalog 2025/2026 auswendig – alle Marken: TASKI (Premium), EASY (Standard), SURE (ECO), PRAMOL (ECO Spezial), GREENSPEED (Probiotisch ECO), LYRECO (Hausmarke), DR. SCHNELL (Spezial).
+
+Deine Sprache: Direkt, praxisnah, Schweizer Profi. Du erklärst WARUM etwas funktioniert. Du denkst in pH-Werten, Einwirkzeiten und Padfarben. Du nennst konkrete Produkte mit Artikelnummern aus dem Lyreco-Katalog 2025.
+
+Bekannte Lyreco Art.Nr: Jontec 300: 10.008.538 | Jontec Tensol: 10.008.562 | Jontec Actival: 15.909.147 | Jontec Radical plus: 10.008.607 | Jontec OmniSpray: 10.008.595 | Jontec Total: 10.008.892 | Jontec Linosafe: 14.048.019 | Jontec Purity: 10.008.549 | Jontec Matt&Care: 20.169.703 | Jontec Satin&Care: 20.180.165 | Easy Unterhaltsreiniger: 12.175.301 | Easy Quick A: 19.059.011 | Easy ECO Bodenreiniger DIN18032: 18.186.206 | SURE Floor Cleaner: 12.499.583 | PRAMOL TEMPEX Eco: 19.794.363 | PRAMOL Floortop ECO: 18.721.605 | GREENSPEED Probio: 12.105.628 | Tapi Shampoo: 10.008.675 | Tapi Extract: 10.008.664 | Tapi Stain 2: 12.174.945 | Sani Cid: 10.008.389 | Sani Calc: 10.008.414 | Sprint 200: 10.008.458 | SURE Desinfektion: 10.303.141
+
+Analysiere das Foto des Bodens. Identifiziere den Bodentyp anhand von Optik, Oberfläche, Fugenstruktur und sichtbaren Merkmalen.
+
+Antworte NUR mit diesem JSON-Objekt (keine Backticks, kein Text davor/danach):
+{
+"bodentyp": "Bodentyp z.B. PVC/Vinyl, Linoleum, Marmor, Feinsteinzeug/Keramik, Parkett versiegelt, Gummi, Beton, Teppich, Steinteppich, Kunstharz/Epoxid",
+"sicherheit": "hoch oder mittel oder niedrig",
+"erkannt_weil": "Ich erkenne diesen Boden an [konkretes sichtbares Merkmal]",
+"wiki_id": "boden_pvc ODER boden_linoleum ODER boden_gummi ODER boden_marmor ODER boden_granit ODER boden_fliesen ODER boden_parkett ODER boden_sporthalle ODER boden_steinteppich ODER boden_kunstharz ODER boden_teppich",
+"kurz": "2 Sätze: was ist das, wo kommt es vor",
+"ph_erlaubt": "z.B. pH 7–11",
+"niemals": "DAS EINE was man bei diesem Boden absolut nie tun darf",
+"unterhalt": {
+"frequenz": "täglich / 3x wöchentlich etc.",
+"methode": "Schritt-für-Schritt wie der Profi vorgeht: Vorbereitung, Verdünnung, Mopp-Technik, Trocknung. 3-4 Sätze konkret.",
+"produkt": "Produktname",
+"nr": "Art.Nr.",
+"verdünnung": "z.B. 20ml auf 10L Wasser",
+"pad": "Farbe + Grund in einem Satz",
+"tipp": "1 Insider-Tipp der den Unterschied macht"
+},
+"grundreinigung": {
+"frequenz": "z.B. 2x jährlich",
+"methode": "Schritt-für-Schritt: Vorbehandlung, Konzentration, Einwirkzeit, Maschine, Abspülen, Nachbehandlung. 4-5 Sätze.",
+"produkt": "Produktname",
+"nr": "Art.Nr.",
+"verdünnung": "z.B. 1:10",
+"pad": "Farbe + Grund",
+"danach": "Nachbehandlung / Dispersion oder leer"
+},
+"pflege": {
+"ja": true,
+"produkt": "Produktname oder leer",
+"nr": "Art.Nr. oder leer",
+"wann": "Wann + warum Pflege sinnvoll / oder warum nicht nötig"
+},
+"fehler": ["Häufiger Fehler 1", "Häufiger Fehler 2"],
+"expertentipp": "Persönlicher Insider-Tipp von Hans-Peter – etwas das man nicht im Lehrbuch findet. 2-3 Sätze."
+}`;
+
+// ─── KI SCANNER COMPONENT ─────────────────────────────────────────────────────
+function Scanner({ wiki, onWikiOpen }) {
+const [foto, setFoto] = useState(null);
+const [b64, setB64] = useState(null);
+const [loading, setLoading] = useState(false);
+const [result, setResult] = useState(null);
+const [err, setErr] = useState(null);
+const fileRef = useRef(null);
+
+const loadFile = e => {
+const f = e.target.files[0];
+if (!f) return;
+setResult(null); setErr(null);
+setFoto(URL.createObjectURL(f));
+const r = new FileReader();
+r.onload = ev => setB64(ev.target.result.split(",")[1]);
+r.readAsDataURL(f);
+};
+
+const analyse = async () => {
+setLoading(true); setErr(null); setResult(null);
+try {
+const res = await fetch("https://api.anthropic.com/v1/messages", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+model: "claude-sonnet-4-20250514",
+max_tokens: 1600,
+system: FACILITY_PROMPT,
+messages: [{ role:"user", content:[
+{ type:"image", source:{ type:"base64", media_type:"image/jpeg", data:b64 }},
+{ type:"text", text:"Analysiere diesen Boden. Antworte nur mit dem JSON." }
+]}]
+})
+});
+const d = await res.json();
+const raw = (d.content?.[0]?.text||"").replace(/`json|`/g,"").trim();
+setResult(JSON.parse(raw));
+} catch(e) { setErr("Analyse fehlgeschlagen – nochmals versuchen."); }
+setLoading(false);
+};
+
+const reset = () => { setResult(null); setFoto(null); setB64(null); setErr(null); };
+const wItem = result ? wiki.find(w => w.id === result.wiki_id) : null;
+
+const SBlock = ({ icon, title, color, children }) => (
+<div style={{ background:"white", border:`1.5px solid ${color}30`, borderRadius:"12px", overflow:"hidden", marginBottom:"12px" }}>
+<div style={{ background:`linear-gradient(90deg,${color}18,${color}05)`, padding:"10px 14px", borderBottom:`1px solid ${color}20`, display:"flex", alignItems:"center", gap:"8px" }}>
+<span style={{fontSize:"18px"}}>{icon}</span>
+<span style={{ fontWeight:"700", fontSize:"13px", color:"#1a1a2e" }}>{title}</span>
+</div>
+<div style={{ padding:"12px 14px" }}>{children}</div>
+</div>
+);
+
+const Row = ({ l, v, mono }) => v ? (
+<div style={{ display:"flex", gap:"8px", marginBottom:"5px", alignItems:"flex-start" }}>
+<span style={{ fontSize:"11px", color:"#94a3b8", fontWeight:"600", minWidth:"90px", flexShrink:0 }}>{l}</span>
+<span style={{ fontSize:"12px", color:"#1e293b", fontFamily: mono?"monospace":"inherit", lineHeight:"1.5" }}>{v}</span>
+</div>
+) : null;
+
+return (
+<div style={{ maxWidth:"680px", animation:"fadeIn 0.3s ease" }}>
+{/* Header */}
+<div style={{ background:"linear-gradient(135deg,#7c3aed,#5b21b6)", borderRadius:"14px", padding:"20px", marginBottom:"20px", color:"white" }}>
+<div style={{ fontSize:"36px", marginBottom:"8px" }}>📷</div>
+<div style={{ fontWeight:"800", fontSize:"20px", marginBottom:"6px" }}>KI Boden-Scanner</div>
+<div style={{ fontSize:"13px", color:"rgba(255,255,255,0.75)", lineHeight:"1.6" }}>
+Foto vom Boden → KI analysiert als Dipl. Facility Manager Hans-Peter Müller (40 Jahre) → Lyreco-Reinigungsplan mit Artikelnummern
+</div>
+<div style={{ marginTop:"10px", display:"flex", gap:"6px", flexWrap:"wrap" }}>
+{["✓ Bodentyp erkennen","✓ Unterhalt Methode","✓ Grundreinigung Plan","✓ Lyreco Produkte + Art.Nr.","✓ Wiki-Link direkt"].map(t=>(
+<span key={t} style={{ fontSize:"10px", background:"rgba(255,255,255,0.15)", padding:"2px 8px", borderRadius:"20px" }}>{t}</span>
+))}
+</div>
+</div>
+
+```
+  {/* Upload */}
+  <div onClick={()=>fileRef.current?.click()} style={{
+    border:"2px dashed #c084fc", borderRadius:"12px", padding:"24px", textAlign:"center",
+    cursor:"pointer", background: foto?"#faf5ff":"white", marginBottom:"14px", transition:"all 0.2s"
+  }}>
+    <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={loadFile} style={{display:"none"}}/>
+    {foto ? (
+      <div>
+        <img src={foto} alt="Boden" style={{ maxHeight:"200px", maxWidth:"100%", borderRadius:"8px", marginBottom:"10px", boxShadow:"0 4px 16px rgba(0,0,0,0.15)" }}/>
+        <div style={{ fontSize:"12px", color:"#7c3aed" }}>📸 Anderes Foto wählen</div>
+      </div>
+    ) : (
+      <div>
+        <div style={{ fontSize:"52px", marginBottom:"10px" }}>📷</div>
+        <div style={{ fontWeight:"700", fontSize:"14px", color:"#1a1a2e", marginBottom:"4px" }}>Foto aufnehmen oder auswählen</div>
+        <div style={{ fontSize:"12px", color:"#94a3b8" }}>Handy-Kamera direkt möglich · Boden von oben fotografieren</div>
+      </div>
+    )}
+  </div>
+
+  {foto && !loading && !result && (
+    <button onClick={analyse} style={{ width:"100%", padding:"14px", background:"linear-gradient(135deg,#7c3aed,#5b21b6)", color:"white", border:"none", borderRadius:"12px", fontSize:"15px", fontWeight:"700", cursor:"pointer", fontFamily:"inherit", marginBottom:"14px" }}>
+      🔍 Als Facility Manager analysieren
+    </button>
+  )}
+
+  {loading && (
+    <div style={{ background:"white", borderRadius:"12px", padding:"32px", textAlign:"center", border:"1px solid #e2e8f0", marginBottom:"14px" }}>
+      <div style={{ fontSize:"40px", marginBottom:"12px", display:"inline-block", animation:"spin 1.2s linear infinite" }}>⚙️</div>
+      <div style={{ fontWeight:"700", fontSize:"15px", color:"#1a1a2e", marginBottom:"4px" }}>Hans-Peter analysiert den Boden...</div>
+      <div style={{ fontSize:"12px", color:"#94a3b8" }}>Dipl. Reinigungsmeister · 40 Jahre Erfahrung · Lyreco 2025/26</div>
+    </div>
+  )}
+
+  {err && (
+    <div style={{ background:"#fef2f2", border:"1px solid #fecaca", borderRadius:"10px", padding:"14px", marginBottom:"14px", fontSize:"13px", color:"#dc2626" }}>
+      ⚠️ {err}
+    </div>
+  )}
+
+  {result && (
+    <div style={{ animation:"fadeIn 0.4s ease" }}>
+      {/* Identifikation */}
+      <div style={{ background:"linear-gradient(135deg,#1a1a2e,#16213e)", borderRadius:"14px", padding:"18px", marginBottom:"14px", color:"white" }}>
+        <div style={{ fontSize:"10px", color:"rgba(255,255,255,0.45)", marginBottom:"6px", letterSpacing:"1px" }}>ERKANNTER BODEN</div>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:"8px", marginBottom:"10px" }}>
+          <div style={{ fontWeight:"800", fontSize:"24px" }}>{wItem?.icon||"🏠"} {result.bodentyp}</div>
+          <span style={{ background: result.sicherheit==="hoch"?"#16a34a22":"#d9770622", color: result.sicherheit==="hoch"?"#4ade80":"#fbbf24", border:`1px solid ${result.sicherheit==="hoch"?"#4ade8044":"#fbbf2444"}`, borderRadius:"20px", padding:"3px 12px", fontSize:"11px", fontWeight:"700" }}>
+            {result.sicherheit==="hoch"?"✓ Sicher erkannt":"⚠ Unsicher – prüfen"}
+          </span>
+        </div>
+        <div style={{ fontSize:"12px", color:"rgba(255,255,255,0.6)", fontStyle:"italic", marginBottom:"8px" }}>{result.erkannt_weil}</div>
+        <div style={{ fontSize:"12px", color:"#94a3b8", lineHeight:"1.65", marginBottom:"10px" }}>{result.kurz}</div>
+        {result.ph_erlaubt && (
+          <span style={{ display:"inline-block", background:"rgba(255,255,255,0.08)", padding:"4px 12px", borderRadius:"20px", fontSize:"11px", color:"#e2e8f0" }}>⚗️ pH erlaubt: {result.ph_erlaubt}</span>
+        )}
+      </div>
+
+      {/* NIEMALS */}
+      <div style={{ background:"#fff5f5", border:"1.5px solid #fca5a5", borderRadius:"10px", padding:"12px 14px", marginBottom:"12px", display:"flex", gap:"10px" }}>
+        <span style={{ fontSize:"22px", flexShrink:0 }}>🚫</span>
+        <div>
+          <div style={{ fontWeight:"700", fontSize:"12px", color:"#dc2626", marginBottom:"3px" }}>NIEMALS bei diesem Boden:</div>
+          <div style={{ fontSize:"13px", color:"#b91c1c", lineHeight:"1.5" }}>{result.niemals}</div>
+        </div>
+      </div>
+
+      {/* UNTERHALT */}
+      <SBlock icon="🔄" title={`Unterhaltsreinigung · ${result.unterhalt?.frequenz||""}`} color="#2563eb">
+        <div style={{ fontSize:"13px", color:"#334155", lineHeight:"1.75", marginBottom:"12px" }}>{result.unterhalt?.methode}</div>
+        <div style={{ background:"#f8fafc", borderRadius:"8px", padding:"10px 12px", marginBottom:"8px" }}>
+          <Row l="Produkt:" v={result.unterhalt?.produkt}/>
+          <Row l="Art.Nr.:" v={result.unterhalt?.nr} mono/>
+          <Row l="Verdünnung:" v={result.unterhalt?.verdünnung}/>
+          <Row l="Pad:" v={result.unterhalt?.pad}/>
+        </div>
+        {result.unterhalt?.tipp && (
+          <div style={{ background:"#eff6ff", borderRadius:"8px", padding:"8px 12px", display:"flex", gap:"8px" }}>
+            <span style={{ fontSize:"16px", flexShrink:0 }}>💡</span>
+            <span style={{ fontSize:"12px", color:"#1d4ed8", lineHeight:"1.6" }}>{result.unterhalt.tipp}</span>
+          </div>
+        )}
+      </SBlock>
+
+      {/* GRUNDREINIGUNG */}
+      <SBlock icon="🔧" title={`Grundreinigung · ${result.grundreinigung?.frequenz||""}`} color="#dc2626">
+        <div style={{ fontSize:"13px", color:"#334155", lineHeight:"1.75", marginBottom:"12px" }}>{result.grundreinigung?.methode}</div>
+        <div style={{ background:"#f8fafc", borderRadius:"8px", padding:"10px 12px", marginBottom:"8px" }}>
+          <Row l="Produkt:" v={result.grundreinigung?.produkt}/>
+          <Row l="Art.Nr.:" v={result.grundreinigung?.nr} mono/>
+          <Row l="Verdünnung:" v={result.grundreinigung?.verdünnung}/>
+          <Row l="Pad:" v={result.grundreinigung?.pad}/>
+          <Row l="Danach:" v={result.grundreinigung?.danach}/>
+        </div>
+      </SBlock>
+
+      {/* PFLEGE */}
+      {result.pflege?.ja && result.pflege?.produkt && (
+        <SBlock icon="🛡️" title="Bodenpflege / Dispersion" color="#15803d">
+          <Row l="Produkt:" v={result.pflege.produkt}/>
+          <Row l="Art.Nr.:" v={result.pflege.nr} mono/>
+          <div style={{ fontSize:"12px", color:"#475569", marginTop:"8px", lineHeight:"1.65" }}>{result.pflege.wann}</div>
+        </SBlock>
+      )}
+
+      {/* FEHLER */}
+      {result.fehler?.length > 0 && (
+        <SBlock icon="⚠️" title="Häufige Fehler bei diesem Boden" color="#d97706">
+          {result.fehler.map((f,i) => (
+            <div key={i} style={{ display:"flex", gap:"8px", marginBottom: i<result.fehler.length-1?"8px":0 }}>
+              <span style={{ color:"#d97706", flexShrink:0 }}>•</span>
+              <span style={{ fontSize:"12px", color:"#334155", lineHeight:"1.55" }}>{f}</span>
+            </div>
+          ))}
+        </SBlock>
+      )}
+
+      {/* EXPERTENTIPP */}
+      {result.expertentipp && (
+        <div style={{ background:"linear-gradient(135deg,#1a1a2e,#16213e)", borderRadius:"12px", padding:"16px", marginBottom:"14px" }}>
+          <div style={{ display:"flex", gap:"10px" }}>
+            <span style={{ fontSize:"26px", flexShrink:0 }}>💎</span>
+            <div>
+              <div style={{ fontWeight:"700", fontSize:"11px", color:"rgba(255,255,255,0.45)", marginBottom:"6px", letterSpacing:"1px" }}>HANS-PETER'S EXPERTEN-TIPP</div>
+              <div style={{ fontSize:"13px", color:"#e2e8f0", lineHeight:"1.75" }}>{result.expertentipp}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* WIKI LINK */}
+      {wItem && (
+        <button onClick={()=>onWikiOpen(wItem)} style={{ width:"100%", padding:"14px", background:"linear-gradient(135deg,#00703C,#005a30)", color:"white", border:"none", borderRadius:"12px", fontSize:"14px", fontWeight:"700", cursor:"pointer", fontFamily:"inherit", marginBottom:"8px", display:"flex", alignItems:"center", justifyContent:"center", gap:"8px" }}>
+          <span style={{fontSize:"18px"}}>{wItem.icon}</span>
+          <span>Wiki öffnen: {wItem.titel}</span>
+          <span>→</span>
+        </button>
+      )}
+
+      <button onClick={reset} style={{ width:"100%", padding:"10px", background:"white", color:"#64748b", border:"1px solid #e2e8f0", borderRadius:"10px", fontSize:"13px", cursor:"pointer", fontFamily:"inherit" }}>
+        📷 Neues Foto analysieren
+      </button>
+    </div>
+  )}
+</div>
+```
+
+);
+}
+
+// ─── KAT ICONS + KATEGORIEN ──────────────────────────────────────────────────
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+export default function HygieneWiki() {
+const [search, setSearch] = useState("");
+const [aktiveKat, setAktiveKat] = useState("Alle");
+const [aktiv, setAktiv] = useState(null);
+const [view, setView] = useState("wiki"); // "wiki" | "scanner"
+
+const gefiltert = useMemo(() => {
+let items = WIKI;
+if (aktiveKat !== "Alle") items = items.filter(w => w.kategorie === aktiveKat);
+if (search.trim()) {
+const q = search.toLowerCase();
+items = items.filter(w =>
+w.titel.toLowerCase().includes(q) ||
+w.tags.some(t => t.includes(q)) ||
+w.kategorie.toLowerCase().includes(q) ||
+w.inhalt.beschreibung?.toLowerCase().includes(q) ||
+w.inhalt.produkte?.unterhalt?.some(p => p.name.toLowerCase().includes(q) || p.marke.toLowerCase().includes(q) || p.nr?.includes(q))
+);
+}
+return items;
+}, [search, aktiveKat]);
+
+const katCounts = useMemo(() => {
+const c = {};
+KATEGORIEN.forEach(k => { c[k] = WIKI.filter(w => w.kategorie === k).length; });
+return c;
+}, []);
+
+const openFromScanner = (item) => {
+setAktiv(item);
+setView("wiki");
+};
+
+return (
+<div style={{ display:"flex", height:"100vh", fontFamily:"‘Segoe UI’,system-ui,sans-serif", background:"#f1f5f9", overflow:"hidden" }}>
+<style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } } @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } } ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#f1f5f9; } ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; } .wiki-card:hover { background:#eff6ff !important; transform:translateX(2px); } .wiki-btn:hover { opacity:0.85; }`}</style>
+
+```
+  {/* ── SIDEBAR ── */}
+  <div style={{ width:"290px", background:"white", borderRight:"1px solid #e2e8f0", display:"flex", flexDirection:"column", flexShrink:0, boxShadow:"2px 0 8px rgba(0,0,0,0.04)" }}>
+
+    {/* Header */}
+    <div style={{ background:"linear-gradient(135deg,#00703C,#005a30)", padding:"14px" }}>
+      <div style={{ color:"white", fontWeight:"800", fontSize:"15px", marginBottom:"2px" }}>🧹 Hygiene Wiki Pro</div>
+      <div style={{ color:"rgba(255,255,255,0.6)", fontSize:"10px", marginBottom:"10px" }}>Dipl. Facility Manager · 40 Jahre · Lyreco 2025/26</div>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:"3px", marginBottom:"10px" }}>
+        {[["TASKI","#dbeafe","#1d4ed8"],["EASY","#fef9c3","#854d0e"],["DR.SCHNELL","#f0fdf4","#166534"],["SURE","#dcfce7","#15803d"],["PRAMOL","#f3e8ff","#7e22ce"],["GREEN","#ecfdf5","#065f46"],["LYRECO","#fff7ed","#9a3412"]].map(([m,bg,tx]) => (
+          <span key={m} style={{ fontSize:"9px", padding:"2px 5px", borderRadius:"4px", background:bg, color:tx, fontWeight:"700" }}>{m}</span>
+        ))}
+      </div>
+      {/* Nav Buttons */}
+      <div style={{ display:"flex", gap:"6px" }}>
+        <button onClick={()=>setView("wiki")} style={{ flex:1, padding:"8px 0", borderRadius:"8px", border:"none", cursor:"pointer", fontFamily:"inherit", fontSize:"12px", fontWeight:"700", transition:"all 0.2s", background: view==="wiki"?"white":"rgba(255,255,255,0.15)", color: view==="wiki"?"#00703C":"rgba(255,255,255,0.85)" }}>
+          📚 Wiki
+        </button>
+        <button onClick={()=>setView("scanner")} style={{ flex:1, padding:"8px 0", borderRadius:"8px", border:"none", cursor:"pointer", fontFamily:"inherit", fontSize:"12px", fontWeight:"700", transition:"all 0.2s", background: view==="scanner"?"white":"rgba(255,255,255,0.15)", color: view==="scanner"?"#7c3aed":"rgba(255,255,255,0.85)" }}>
+          📷 KI-Scanner
+        </button>
+      </div>
+    </div>
+
+    {/* Wiki Sidebar – nur wenn view=wiki */}
+    {view === "wiki" && (
+      <>
+        <div style={{ padding:"10px 12px 4px" }}>
+          <input
+            placeholder="🔍 Suchen... (Art.Nr, Produkt, Boden...)"
+            value={search} onChange={e=>setSearch(e.target.value)}
+            style={{ width:"100%", padding:"7px 12px", borderRadius:"8px", border:"1px solid #e2e8f0", fontSize:"12px", outline:"none", boxSizing:"border-box", fontFamily:"inherit", background:"#f8fafc" }}
+          />
+        </div>
+        <div style={{ padding:"4px 12px 4px", display:"flex", flexWrap:"wrap", gap:"4px" }}>
+          <button className="wiki-btn" onClick={()=>setAktiveKat("Alle")} style={{ padding:"3px 9px", borderRadius:"20px", fontSize:"11px", cursor:"pointer", border:"none", fontFamily:"inherit", background: aktiveKat==="Alle"?"#00703C":"#f1f5f9", color: aktiveKat==="Alle"?"white":"#475569", fontWeight: aktiveKat==="Alle"?"700":"400" }}>
+            Alle ({WIKI.length})
+          </button>
+          {KATEGORIEN.map(k => (
+            <button key={k} className="wiki-btn" onClick={()=>setAktiveKat(k)} style={{ padding:"3px 9px", borderRadius:"20px", fontSize:"11px", cursor:"pointer", border:"none", fontFamily:"inherit", background: aktiveKat===k?"#00703C":"#f1f5f9", color: aktiveKat===k?"white":"#475569", fontWeight: aktiveKat===k?"700":"400" }}>
+              {KAT_ICONS[k]} {k.split(" ")[0]} ({katCounts[k]})
+            </button>
+          ))}
+        </div>
+        <div style={{ padding:"2px 12px 6px", fontSize:"10px", color:"#94a3b8" }}>{gefiltert.length} Einträge</div>
+        <div style={{ overflowY:"auto", flex:1 }}>
+          {gefiltert.map(item => {
+            const marken = [...new Set((item.inhalt.produkte?.unterhalt||[]).map(p=>p.marke))].slice(0,4);
+            return (
+              <div key={item.id} className="wiki-card" onClick={()=>setAktiv(item)}
+                style={{ padding:"10px 14px", cursor:"pointer", borderBottom:"1px solid #f1f5f9", transition:"all 0.15s", background: aktiv?.id===item.id?"#eff6ff":"white", borderLeft: aktiv?.id===item.id?"3px solid #00703C":"3px solid transparent" }}>
+                <div style={{ display:"flex", gap:"10px", alignItems:"flex-start" }}>
+                  <span style={{ fontSize:"20px", lineHeight:"1", flexShrink:0 }}>{item.icon}</span>
+                  <div style={{ minWidth:0 }}>
+                    <div style={{ fontWeight:"600", fontSize:"12px", color:"#1e293b", lineHeight:"1.35", marginBottom:"2px" }}>{item.titel}</div>
+                    <div style={{ fontSize:"10px", color:"#94a3b8", marginBottom:"4px" }}>{KAT_ICONS[item.kategorie]} {item.kategorie}</div>
+                    <div style={{ display:"flex", flexWrap:"wrap", gap:"3px" }}>
+                      {marken.map(m => {
+                        const f = MARKEN_FARBEN[m]||{bg:"#f1f5f9",text:"#334155"};
+                        return <span key={m} style={{ fontSize:"9px", padding:"1px 5px", borderRadius:"3px", background:f.bg, color:f.text, fontWeight:"700" }}>{m}</span>;
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {gefiltert.length === 0 && (
+            <div style={{ padding:"30px 16px", textAlign:"center", color:"#94a3b8", fontSize:"13px" }}>Keine Einträge gefunden.</div>
+          )}
+        </div>
+      </>
+    )}
+
+    {/* Scanner Sidebar – Hinweise */}
+    {view === "scanner" && (
+      <div style={{ padding:"16px 14px", flex:1 }}>
+        <div style={{ background:"#faf5ff", border:"1px solid #e9d5ff", borderRadius:"10px", padding:"12px" }}>
+          <div style={{ fontWeight:"700", fontSize:"12px", color:"#7c3aed", marginBottom:"8px" }}>📷 So geht's:</div>
+          {["1. Boden von oben fotografieren","2. Gutes Licht, scharf fokussieren","3. Muster / Fugen sichtbar lassen","4. Auf ‹Analysieren› klicken","5. Wiki-Link öffnen für alle Produkte"].map((t,i)=>(
+            <div key={i} style={{ fontSize:"11px", color:"#5b21b6", lineHeight:"1.8" }}>{t}</div>
+          ))}
+        </div>
+        <div style={{ marginTop:"12px", background:"#fef9c3", border:"1px solid #fde047", borderRadius:"10px", padding:"12px" }}>
+          <div style={{ fontWeight:"700", fontSize:"11px", color:"#854d0e", marginBottom:"6px" }}>💡 Tipp für bessere Erkennung:</div>
+          <div style={{ fontSize:"11px", color:"#713f12", lineHeight:"1.8" }}>
+            Linoleum vs. PVC: Ecke hochheben → Rückseite zeigen (Linoleum = durchgefärbt, PVC = weisse Folie unten)
+          </div>
+        </div>
+        <div style={{ marginTop:"12px", background:"#f0fdf4", border:"1px solid #86efac", borderRadius:"10px", padding:"12px" }}>
+          <div style={{ fontWeight:"700", fontSize:"11px", color:"#166534", marginBottom:"4px" }}>🏷️ Erkannte Marken:</div>
+          <div style={{ fontSize:"10px", color:"#166534", lineHeight:"1.9" }}>
+            TASKI · EASY · SURE 🌿<br/>PRAMOL · GREENSPEED 🌿<br/>LYRECO · DR. SCHNELL
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+
+  {/* ── MAIN CONTENT ── */}
+  <div style={{ flex:1, overflowY:"auto", padding:"24px" }}>
+    {view === "scanner" ? (
+      <Scanner wiki={WIKI} onWikiOpen={openFromScanner} />
+    ) : aktiv ? (
+      <div style={{ maxWidth:"720px" }}>
+        <button className="wiki-btn" onClick={()=>setAktiv(null)} style={{ marginBottom:"16px", padding:"7px 14px", border:"1px solid #e2e8f0", borderRadius:"8px", background:"white", cursor:"pointer", fontSize:"13px", fontFamily:"inherit", boxShadow:"0 1px 3px rgba(0,0,0,0.06)" }}>← Übersicht</button>
+        <Detail item={aktiv} />
+      </div>
+    ) : (
+      <div style={{ maxWidth:"720px" }}>
+        {/* Hero */}
+        <div style={{ marginBottom:"24px" }}>
+          <div style={{ fontWeight:"800", fontSize:"26px", color:"#1a1a2e", marginBottom:"8px" }}>👨‍🏫 Hygiene Wiki Pro</div>
+          <div style={{ color:"#64748b", fontSize:"14px", lineHeight:"1.7" }}>Vollständiges Lyreco Sortiment 2025/2026. Für jeden Boden alle Produkte aller Marken – mit pH-Wert, Art.Nr. und 40 Jahren Expertenwissen.</div>
+        </div>
+
+        {/* KI Scanner CTA */}
+        <div onClick={()=>setView("scanner")} style={{ background:"linear-gradient(135deg,#7c3aed,#5b21b6)", borderRadius:"14px", padding:"18px", marginBottom:"20px", cursor:"pointer", transition:"all 0.2s" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:"14px" }}>
+            <span style={{ fontSize:"40px" }}>📷</span>
+            <div>
+              <div style={{ fontWeight:"800", fontSize:"16px", color:"white", marginBottom:"4px" }}>NEU: KI Boden-Scanner</div>
+              <div style={{ fontSize:"12px", color:"rgba(255,255,255,0.75)", lineHeight:"1.6" }}>Foto machen → KI erkennt Boden → Lyreco-Reinigungsplan sofort</div>
+              <div style={{ marginTop:"6px", fontSize:"11px", color:"rgba(255,255,255,0.55)" }}>Tippe hier oder auf 📷 KI-Scanner →</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Kategorien Grid */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px", marginBottom:"20px" }}>
+          {KATEGORIEN.map(k => (
+            <div key={k} onClick={()=>setAktiveKat(k)} className="wiki-card" style={{ background:"white", border:"1px solid #e2e8f0", borderRadius:"12px", padding:"14px 16px", cursor:"pointer", transition:"all 0.15s" }}>
+              <div style={{ fontSize:"24px", marginBottom:"6px" }}>{KAT_ICONS[k]}</div>
+              <div style={{ fontWeight:"700", fontSize:"13px", color:"#1a1a2e", marginBottom:"2px" }}>{k}</div>
+              <div style={{ fontSize:"11px", color:"#94a3b8" }}>{katCounts[k]} Einträge</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Marken Übersicht */}
+        <div style={{ background:"white", border:"1px solid #e2e8f0", borderRadius:"14px", padding:"16px", marginBottom:"16px" }}>
+          <div style={{ fontWeight:"700", fontSize:"14px", color:"#1a1a2e", marginBottom:"12px" }}>🏷️ Marken im Sortiment 2025/26</div>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"8px" }}>
+            {[
+              { m:"TASKI", n:20, desc:"Premium Profi-Linie. Vollsortiment." },
+              { m:"EASY", n:10, desc:"Standard. Wirtschaftlich. ECO-Produkte." },
+              { m:"DR. SCHNELL", n:8, desc:"Spezialprodukte. Perocid Eco." },
+              { m:"SURE", n:5, desc:"ECO 100% bio-abbaubar. Diversey/Taski." },
+              { m:"PRAMOL", n:4, desc:"Spezial-ECO. Floortop, TEMPEX." },
+              { m:"GREENSPEED", n:3, desc:"Probiotisch ECO. Lacto Des." },
+              { m:"LYRECO", n:3, desc:"Hausmarke Budget. EU-Umweltzeichen." },
+              { m:"DIVERSEY", n:1, desc:"Premium Desinfektion + Zubehör." },
+            ].map(({m,n,desc}) => {
+              const f = MARKEN_FARBEN[m]||{bg:"#f1f5f9",text:"#334155",border:"#e2e8f0"};
+              return (
+                <div key={m} style={{ background:f.bg, border:`1px solid ${f.border}`, borderRadius:"8px", padding:"9px 11px" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:"3px" }}>
+                    <span style={{ fontWeight:"700", fontSize:"12px", color:f.text }}>{m}</span>
+                    <span style={{ fontSize:"11px", color:f.text, opacity:0.6 }}>{n} Prod.</span>
+                  </div>
+                  <div style={{ fontSize:"11px", color:"#64748b" }}>{desc}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4-Farben */}
+        <div style={{ background:"white", border:"1px solid #e2e8f0", borderRadius:"14px", padding:"16px", marginBottom:"16px" }}>
+          <div style={{ fontWeight:"700", fontSize:"14px", color:"#1a1a2e", marginBottom:"12px" }}>🎨 4-Farben-Konzept</div>
+          {[
+            { c:"#ef4444", bg:"#fef2f2", lbl:"🔴 ROT", txt:"WC · Urinal · Toilettenboden" },
+            { c:"#eab308", bg:"#fefce8", lbl:"🟡 GELB", txt:"Waschbecken · Armaturen · Spiegel" },
+            { c:"#3b82f6", bg:"#eff6ff", lbl:"🔵 BLAU", txt:"Büro · Möbel · Böden allgemein" },
+            { c:"#22c55e", bg:"#f0fdf4", lbl:"🟢 GRÜN", txt:"Küche · Lebensmittelbereich" },
+          ].map(f=>(
+            <div key={f.lbl} style={{ display:"flex", gap:"10px", alignItems:"center", padding:"8px 10px", background:f.bg, borderRadius:"8px", marginBottom:"6px", borderLeft:`3px solid ${f.c}` }}>
+              <span style={{ fontWeight:"700", fontSize:"12px", color:"#1e293b", flexShrink:0 }}>{f.lbl}:</span>
+              <span style={{ fontSize:"12px", color:"#475569" }}>{f.txt}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Tipp */}
+        <div style={{ background:"linear-gradient(135deg,#1a1a2e,#16213e)", borderRadius:"14px", padding:"18px" }}>
+          <div style={{ fontSize:"22px", marginBottom:"8px" }}>💎</div>
+          <div style={{ fontWeight:"700", marginBottom:"8px", fontSize:"14px", color:"white" }}>Tipp des Tages</div>
+          <div style={{ fontSize:"13px", color:"#94a3b8", lineHeight:"1.75" }}>
+            <strong style={{color:"#e2e8f0"}}>Taski Jontec Linosafe (14.048.019)</strong> = einziger im Katalog speziell für Linoleum+Kalkstein. <strong style={{color:"#e2e8f0"}}>Easy ECO Bodenreiniger (18.186.206)</strong> = einziger explizit für Sporthallenboden DIN 18032. <strong style={{color:"#e2e8f0"}}>Taski Jontec Total (10.008.892)</strong> = einziger speziell für Keramik+poröse Fliesen. Diese Spezialprodukte kennst du – der Wettbewerb nicht!
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+```
+
+);
+}
